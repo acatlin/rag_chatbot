@@ -1,0 +1,46 @@
+# Instructor-only material: the teaching deck, demonstration scripts, worked solutions, the
+# reference build, the companies' reference files and research notes. Kept out of the public repository on purpose.
+instructor/
+
+# Review checklists are for the instructor's eyes only.
+*-CHECKLIST.docx
+
+# The brief form of the build skill, when it is filled in here, under this or another name in this folder.
+# The brief the module was built to is in instructor/.
+MODULE-BRIEF.md
+/*BRIEF*.md
+
+# Secrets: an API key lives in .env and never in Git. The example file is safe to share.
+.env
+.env.*
+!.env.example
+
+# Build output
+node_modules/
+_site/
+assets/js/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.gradio/
+*.egg-info/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.log
+~$*
+
+# Local Claude Code state
+.claude/settings.local.json
+
+# Produced when a student (or a test) runs the kit's scripts
+starter-kit/**/runs/*
+!starter-kit/**/runs/.gitkeep
+starter-kit/**/index/
+starter-kit/**/out/
+starter-kit/**/.model-cache/

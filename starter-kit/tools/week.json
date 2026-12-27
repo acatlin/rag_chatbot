@@ -1,0 +1,10 @@
+{
+  "placeholder_note": "INSTRUCTOR: these dates are placeholders. Set the three dates, with your class's offset in place of +00:00, and make the text of time_zone agree. Then delete this line: while it stands, tools/check.py checks no date.",
+  "week": "A first RAG chatbot",
+  "time_zone": "UTC. The check script prints every time in the zone of the dates below: +00:00 is UTC.",
+  "due": {
+    "a1": "2099-01-07T23:59:59+00:00",
+    "a2": "2099-01-09T23:59:59+00:00",
+    "a3": "2099-01-11T23:59:59+00:00"
+  }
+}

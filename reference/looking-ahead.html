@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Looking ahead: GraphRAG and evaluation · A first RAG chatbot</title>
+<meta name="description" content="What retrieval of chunks finds hard, what a knowledge graph adds, why a graph is often not needed, and how evaluation with traces follows.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../reference/looking-ahead.html" aria-current="page">Looking ahead</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Reference · about 6 minutes</p>
+  <h1>Looking ahead: GraphRAG and evaluation</h1>
+  <p class="lede">This week's chatbot finds passages that look like the question. Some questions need more than that. This page says which ones, what a knowledge graph adds, why you often do not need one, and how you will know either way.</p>
+
+  <h2 id="limits">What retrieval of chunks finds hard</h2>
+  <p>A retriever that searches by meaning compares each <a href="glossary.html#chunk">chunk</a> with the question, one chunk at a time. Two kinds of question are hard for it.</p>
+  <ul>
+    <li><strong>Questions that join two facts.</strong> Suppose one help page of Saltmere Ferries, the invented company in the lessons, says which boat makes the Sunday crossing, and another says which boats carry bicycles. <q>Can I take my bike on Sunday?</q> needs both, and neither page looks much like the question. Microsoft's documentation calls this failing to <q>connect the dots</q>: it happens when an answer <q><a href="https://microsoft.github.io/graphrag/">requires traversing disparate pieces of information through their shared attributes</a></q>. This module calls it a <a href="glossary.html#two-article-question">two-article question</a>.</li>
+    <li><strong>Questions about everything at once.</strong> <q>What do passengers complain about most?</q> has no passage to find. The paper that introduced GraphRAG starts here: retrieval, it says, <q><a href="https://arxiv.org/abs/2404.16130">fails on global questions directed at an entire text corpus</a></q>.</li>
+  </ul>
+  <p>In assignment 3 you will meet questions of the first kind. Do not assume that they fail. When we ran the kit's own golden questions with eight passages a question, the search found both articles for both of them, because each question named both subjects. What it missed was plainer: an error code, a row of a price table, a customer's words that shared nothing with the passage that answers them, and an answer that sat in a later passage of the right article. So check two things for each two-article question: were both articles retrieved, and did the answer join them? Write down what you find and leave it in place, because it is where the next module begins.</p>
+
+  <h2 id="graph">What a knowledge graph adds</h2>
+  <p>A knowledge graph stores facts as links between things: this boat <em>makes</em> that crossing, that boat <em>carries</em> bicycles. <a href="glossary.html#graphrag">GraphRAG</a> has a model read the documents once, at index time, <q><a href="https://arxiv.org/abs/2404.16130">to derive an entity knowledge graph from the source documents</a></q>, and then answers from the links, or from summaries written of each group of linked facts. From <q>Sunday</q> it can step to the boat, and from the boat to what the boat carries.</p>
+  <p>Little of your kit's code has to change, because the retriever sits behind a <a href="glossary.html#seam">seam</a>. The index changes most.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>What changes in the kit when a graph arrives, and what stays</caption>
+      <thead><tr><th scope="col">Part</th><th scope="col">This week</th><th scope="col">With a graph</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>retrieve(question, k)</code></th><td>Compares the question with every chunk</td><td>Also follows links from one fact to the next</td></tr>
+        <tr><th scope="row">The index</th><td>Chunks and their embeddings, built on your own machine at no cost</td><td>Also a graph, which a model builds by reading every document, at a price</td></tr>
+        <tr><th scope="row"><code>Passage</code></th><td>Every passage is a chunk of an article</td><td>Same four fields; some passages come from the graph</td></tr>
+        <tr><th scope="row">Citations and the hand-over</th><td>Each answer points at the text it rests on, or says it does not know</td><td>No change, as long as each passage from the graph names its article</td></tr>
+        <tr><th scope="row">Golden questions</th><td>Every failure placed: retrieval, answer, hand-over or check</td><td>The same questions, run again, to see which failures a graph mends</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="not-needed">Why you often do not need one</h2>
+  <p>A graph costs something before it answers anything: a model has to read every document to build it, and somebody has to keep it right. The project's own getting-started page warns that it <q><a href="https://microsoft.github.io/graphrag/get_started/">can consume a lot of LLM resources</a></q>. A different approach from the same company, LazyGraphRAG, puts off most of that work until a question arrives, and its authors report <a href="https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/">indexing at 0.1% of the cost</a> of the full method.</p>
+  <p>The gains depend on the question. A benchmark built to settle the matter starts from recent studies in which GraphRAG <q><a href="https://arxiv.org/html/2506.05690v3">frequently underperforms vanilla RAG on many real-world tasks</a></q>. It found plain retrieval as good or better when the question asks for one simple fact, and a clear advantage for graphs in complex reasoning and in summaries. Most of the golden questions in your kit need one article, and only a few need two.</p>
+  <p>So the order matters. Jo Kristian Bergum, a 25-year veteran of search, gives it in a talk. In Hamel Husain's notes: <q><a href="https://hamel.dev/notes/llm/rag/p7-graph-db.html">Before you adopt a new method like GraphRAG, build a golden dataset to measure if it improves performance</a></q>. You will have one by the end of this week. Count the failures in it that really are two-article questions. If there are none, and nobody asks about the whole help centre at once, you do not need a graph. If there are many, you now have the test that a graph must pass. And if you do need one, it need not be a new database: <q>A knowledge graph can live in a CSV file or Postgres.</q></p>
+
+  <h2 id="evaluation">Evaluation with traces</h2>
+  <p>Your golden run checks answers by matching words. That is quick and cheap, and it can be wrong in both directions: a right answer in other words can fail, and a wrong answer that contains the right words can pass. In assignment 3 you look for such checks and note what would mend them.</p>
+  <p>Two things come next. The first is the <a href="https://hamel.dev/blog/posts/evals/">trace</a>, <q>a log of a sequence of events</q>: your <a href="glossary.html#turn-record">turn record</a>, grown to cover every step of a turn and gathered from real use, and not only from your own questions. The second is a judge: a person, or a model that you have checked against a person, who reads the trace and decides whether the answer was right. What carries over is the habit of this week. <a href="https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html">Retrieval and generation are different parts and need different checks</a>, so place a failure before you fix it.</p>
+
+  <h2 id="bring">What to bring to the next module</h2>
+  <ul class="checklist">
+    <li>Your kit, with its three tickets merged and its tests passing</li>
+    <li>Your golden questions, above all the two-article ones and those whose evidence was not retrieved</li>
+    <li>Both golden runs from assignment 3, before and after the second pass</li>
+    <li>Your table of findings, with each failure placed</li>
+  </ul>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 8 minutes</p>
+    <p><a href="https://hamel.dev/notes/llm/rag/p7-graph-db.html">You Don't Need a Graph DB (Probably)</a>, Hamel Husain's notes on the talk by Jo Kristian Bergum. It is one expert's view, plainly argued. Then read the abstract of <a href="https://arxiv.org/abs/2404.16130">From Local to Global: A Graph RAG Approach to Query-Focused Summarization</a>, the paper by the method's inventors, and see which questions each of them has in mind.</p>
+  </div>
+
+  <p class="meta">Sources were read on 27 December 2026. The claims about cost and quality are their authors' own. The one thing measured for this module is the run of the kit's golden questions described above. Saltmere Ferries is invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="cheat-sheet.html"><span>Reference</span>Cheat sheet</a>
+    <a class="next" href="../resources.html"><span>Then</span>Resources</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

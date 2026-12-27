@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2: Why a chatbot needs retrieval · A first RAG chatbot</title>
+<meta name="description" content="What a model cannot know, why the first thing to try is putting the documents in the prompt, where that stops working, and what retrieval-augmented generation adds.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../reference/looking-ahead.html">Looking ahead</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li></li><li aria-current="step"></li><li></li><li></li><li></li>
+  </ol>
+  <p class="eyebrow">Lesson 2 of 5 · about 12 minutes</p>
+  <h1>Why a chatbot needs retrieval</h1>
+  <p class="lede">A model can explain why tides turn and still not know when your ferry leaves. It has to be handed your documents. This lesson is about how much to hand over, and when to search first.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Decide whether a job needs retrieval, and what to try first.</p>
+  </div>
+
+  <h2 id="cannot-know">The model has never read your documents</h2>
+  <p>Ask any model what an adult pays for a return to Varra. It cannot know: Saltmere Ferries is invented, and its fares are in no training text. A real company is barely better off: its internal pages were never public, and its public ones may have changed since.</p>
+  <p>So there are <a href="https://martinfowler.com/articles/gen-ai-patterns/">two gaps</a>. A model <q>will not know anything that has happened since it was trained</q>, and it <q>will be unaware of specific information that's outside of its training set</q>. For the model in your kit, the training data ends in <a href="https://platform.claude.com/docs/en/models/haiku-5-5/overview">June 2026</a> (checked 27 December 2026).</p>
+  <p>Silence would be a safe failure. You may instead get a fare that sounds right. In 2024 a Canadian tribunal <a href="https://www.theregister.com/software/2024/02/15/air-canada-must-pay-after-chatbot-lies-to-grieving-passenger/834890">made an airline pay</a>, because the chatbot on its website had wrongly told a passenger that he could claim a discount back. <q>It makes no difference whether the information comes from a static page or a chatbot</q>, it ruled.</p>
+
+  <h2 id="whole">Try the simplest design first: send everything</h2>
+  <p>Put the help pages in the prompt, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">in front of the question</a>, and ask. There is no search and nothing to build. <a href="https://www.anthropic.com/research/contextual-retrieval">Anthropic's advice</a>, from September 2024: <q>If your knowledge base is smaller than 200,000 tokens (about 500 pages of material), you can just include the entire knowledge base in the prompt that you give the model, with no need for RAG or similar methods.</q></p>
+  <p>Saltmere's 12 help pages, 741 words in all, go in whole. So could yours: the <a href="../reference/glossary.html#help-centre">help centre</a> in your kit has 48 <a href="../reference/glossary.html#article">articles</a> and about 10,800 words, a little over 20,000 <a href="../reference/glossary.html#token">tokens</a>.<span class="snref"></span><span class="sidenote">An estimate, since an exact count needs the API. With titles, numbers and the marks of tables counted as well, the articles hold about 12,500 pieces, not counting the four lines at the top of each file, and at 1.7 tokens each that is 21,000; by characters, at the rates in <a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic's glossary</a>, it is 24,000.</span> Sent whole, they add about a fifth of a cent to a question. And sending everything has a strength that no search can match: the page with the answer is always there.</p>
+
+  <h2 id="stops-working">Where sending everything stops working</h2>
+  <p>Four things go wrong as the documents grow. The first is arithmetic.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>What the documents add to the cost: tokens in only, at Claude Haiku 5.5's prices (checked 27 December 2026). Token counts are estimates.</caption>
+      <thead><tr><th scope="col">Documents sent</th><th scope="col">Tokens</th><th scope="col">One question</th><th scope="col">1,000 questions</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Eight passages from your kit</th><td>800</td><td>$0.00008</td><td>$0.08</td></tr>
+        <tr><th scope="row">Your kit's help centre, whole</th><td>20,000</td><td>$0.002</td><td>$2</td></tr>
+        <tr><th scope="row">Five times that size</th><td>100,000</td><td>$0.05</td><td>$50</td></tr>
+        <tr><th scope="row">Ten times that size</th><td>200,000</td><td>$0.10</td><td>$100</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Cost, on every turn.</strong> The whole help centre goes out again each time, even with <em>Thanks, bye</em>. Compare the second and third rows: five times the text costs 25 times as much. With the rules and the question on top, that prompt is over 100,000 tokens, and such a prompt pays <a href="https://platform.claude.com/docs/en/about-claude/pricing">the higher prices</a> on every token. On this model the price jumps at less than half the size that the 2024 advice allows.<span class="snref"></span><span class="sidenote"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching</a> softens this, once an app switches it on, which your kit does not: the first sending costs a quarter more, and text sent again within five minutes a tenth as much. It does not move the line, since a prompt's length counts <q>all of its input tokens, including cache reads and cache writes</q>.</span></li>
+    <li><strong>Size.</strong> The <a href="../reference/glossary.html#context-window">context window</a> is the most that a model can take into account at once: 1 million tokens for this one (checked 27 December 2026). The <a href="https://insidegovuk.blog.gov.uk/2026/05/15/developing-gov-uk-chat-our-data-science-and-ai-engineering-journey/">British government's assistant</a> covers <q>hundreds of thousands of pages</q>. They will not fit.</li>
+    <li><strong>Attention.</strong> A fuller prompt is <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">read less well</a>: <q>As token count grows, accuracy and recall degrade, a phenomenon known as context rot.</q></li>
+    <li><strong>Nothing to point at.</strong> Paste 48 articles in as one text, and the answer rests on all of them. When it is wrong, you cannot tell whether the model overlooked the right page or misread it.</li>
+  </ul>
+
+  <h2 id="rag">Retrieve, augment, generate</h2>
+  <p>The other design searches first: for each question it finds the few passages most likely to hold the answer, and sends only those. This is <a href="../reference/glossary.html#rag">retrieval-augmented generation</a>, or RAG, named in <a href="https://arxiv.org/abs/2005.11401">a paper of 2020</a>. The finished chatbot does it in the function <code>answer</code>, in <code>supportbot/core.py</code>:</p>
+<pre><code>    passages = retriever.retrieve(question, k) if retriever else []
+    found = [search_result(passage) for passage in passages]
+    if retriever and not found:
+        found = [{"type": "text", "text": "No results found."}]
+
+    # The model remembers nothing between requests, so every request carries the whole conversation.
+    reply = client.messages.create(
+        model=MODEL,
+        max_tokens=MAX_TOKENS,
+        output_config={"effort": EFFORT},
+        system=SYSTEM_PROMPT,
+        messages=[
+            *earlier_turns(history),
+            {"role": "user", "content": [*found, {"type": "text", "text": question}]},
+        ],
+    )</code></pre>
+  <p><strong>Retrieve</strong> is the top line: ask the <a href="../reference/glossary.html#retriever">retriever</a> for the <a href="../reference/glossary.html#top-k"><code>k</code></a> <a href="../reference/glossary.html#passage">passages</a> closest to the question. <strong>Augment</strong> is <code>*found</code>, which puts them in the message, in front of the question. <strong>Generate</strong> is the call itself, the same one as in lesson 1.</p>
+  <figure>
+    <svg class="diagram" viewBox="0 0 520 184" role="img" aria-label="Two rows. Index time, once and again whenever an article changes: the articles are cut into chunks and saved in an index. Question time, on every turn: the question goes to retrieve, which searches the index for eight passages; augment puts them into the message; generate is the model writing the answer.">
+      <defs>
+        <marker id="l2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <rect class="box" x="1" y="8" width="110" height="52" rx="6"/>
+      <text class="t-strong" x="56" y="30" text-anchor="middle">articles</text>
+      <text class="t-small" x="56" y="47" text-anchor="middle">cut into chunks</text>
+      <path class="line" d="M113 34H133" marker-end="url(#l2-arrow)"/>
+      <rect class="box-accent" x="137" y="8" width="110" height="52" rx="6"/>
+      <text class="t-strong" x="192" y="38" text-anchor="middle">index</text>
+      <text class="t-strong" x="273" y="30">Index time</text>
+      <text class="t-small" x="273" y="47">once, and again whenever an article changes</text>
+      <path class="line" d="M192 62V96" marker-end="url(#l2-arrow)"/>
+      <rect class="box" x="1" y="100" width="110" height="52" rx="6"/>
+      <text class="t-strong" x="56" y="131" text-anchor="middle">question</text>
+      <path class="line" d="M113 126H133" marker-end="url(#l2-arrow)"/>
+      <rect class="box" x="137" y="100" width="110" height="52" rx="6"/>
+      <text class="t-strong" x="192" y="122" text-anchor="middle">retrieve</text>
+      <text class="t-small" x="192" y="139" text-anchor="middle">eight passages</text>
+      <path class="line" d="M249 126H269" marker-end="url(#l2-arrow)"/>
+      <rect class="box" x="273" y="100" width="110" height="52" rx="6"/>
+      <text class="t-strong" x="328" y="122" text-anchor="middle">augment</text>
+      <text class="t-small" x="328" y="139" text-anchor="middle">into the message</text>
+      <path class="line" d="M385 126H405" marker-end="url(#l2-arrow)"/>
+      <rect class="box" x="409" y="100" width="110" height="52" rx="6"/>
+      <text class="t-strong" x="464" y="122" text-anchor="middle">generate</text>
+      <text class="t-small" x="464" y="139" text-anchor="middle">the model writes</text>
+      <text x="1" y="176"><tspan class="t-strong">Question time</tspan><tspan class="t-small" dx="8">on every turn</tspan></text>
+    </svg>
+    <figcaption>Only the index joins the two rows. The drawing is ours.</figcaption>
+  </figure>
+  <p>At <a href="../reference/glossary.html#index-time">index time</a>, before anyone asks, the articles are cut into <a href="../reference/glossary.html#chunk">chunks</a> and saved in an <a href="../reference/glossary.html#index">index</a>. At <a href="../reference/glossary.html#question-time">question time</a>, each question is compared with that index. Correct an article, forget to build the index again, and the chatbot goes on using the old text. A chat page that is already running does too, until you start it again: it loads the index once.</p>
+
+  <h2 id="when-not">When not to retrieve</h2>
+  <p>Three kinds of job want something simpler.</p>
+  <ul>
+    <li><strong>The documents are few and will stay few.</strong> Send them whole.</li>
+    <li><strong>The question is about all of them.</strong> <em>Which of our pages mention refunds?</em> needs every page, not eight passages.</li>
+    <li><strong>The answer is not in a document.</strong> <em>Is the ferry full?</em> is a question for the booking system.</li>
+  </ul>
+  <p>By the first rule, your kit could do without retrieval. It retrieves so that you can check it. Did the right passage come back? You can test that at no cost, before the model writes a word. Of the kit's <a href="../reference/glossary.html#golden-question">golden questions</a>, 17 have their answer in an article, and the finished chatbot's eight passages hold it for 13. The four misses are the price: sent whole, those articles would have been there. But you can name the four, and lesson 3 shows how to explain them. You cannot check an answer that you cannot trace.</p>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>Retrieval is a join at prediction time: for each new row, look up matching rows in a reference table and hand both to the model. The analogy breaks down at the key: a join that finds no match returns nothing. <a href="../reference/glossary.html#search-by-meaning">Search by meaning</a> returns the eight closest passages even when none of them holds the answer.</p>
+  </div>
+
+  <div class="reveal" id="l2-decide" data-min-chars="100">
+    <p class="reveal-title">Your turn: three jobs at Saltmere</p>
+    <p>Saltmere wants three things. For each, write what you would try first, and why.</p>
+    <ol>
+      <li>A chatbot that answers travellers from the 12 help pages, 741 words.</li>
+      <li>A tool that answers the crew from twenty years of incident reports, about 6,000 pages.</li>
+      <li>A reply to <em>Is the 16:20 to Varra sailing today?</em></li>
+    </ol>
+    <label for="l2-answer">Your decision, with a reason for each</label>
+    <textarea id="l2-answer" rows="8"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few lines. Writing it first is what makes the worked answer stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <p><strong>The help pages: send them whole.</strong> They come to fewer than 2,000 tokens by estimate, and a search could only lose something.</p>
+      <p><strong>The reports: retrieve.</strong> At Anthropic's rate of 500 pages to 200,000 tokens, 6,000 pages are at least 2.4 million (newer models count about 30 per cent more), more than twice what the context window holds. The crew will also want to see which report an answer came from.</p>
+      <p><strong>The 16:20: neither.</strong> The help pages give the timetable (a 16:20 to Varra from April to October only) and say that Saltmere decides two hours before departure. What it decided today is in no document. The app has to ask the live system, or link to the board.</p>
+      <p>Check yours: Did you put a number on each size, and not only <em>small</em> or <em>large</em>? For the 16:20, did you ask where the answer lives before you chose a design? Would your first choice change if the 12 pages became 1,200?</p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 11 minutes</p>
+    <p><a href="https://www.anthropic.com/research/contextual-retrieval">Introducing Contextual Retrieval</a>. The opening gives the advice quoted above, and the primer after it walks through the steps of RAG. The rest measures ways to improve a retriever. It dates from September 2024 and comes from a company that sells the model: trust the reasoning, and check its limits and prices against today's pages.</p>
+    <p>The prices, the context window and the training date on this page are from <a href="https://platform.claude.com/docs/en/models/haiku-5-5/overview">Claude Haiku 5.5</a> (checked 27 December 2026).</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>What would you change if your help centre grew ten times larger? Ask the <a href="../tutor.html">AI tutor</a> to work through why the model cannot know your documents, or retrieve, augment, generate with you. The terms on this page are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Six questions; the last two come back from earlier lessons.</p>
+    <script type="application/json">
+{
+  "id": "lesson-2",
+  "questions": [
+    {
+      "id": "l2-q1",
+      "prompt": "A rowing club wants a chatbot that knows its rules: 30 pages that change once a year. What do you try first?",
+      "options": ["Build an index of chunks", "Train a model on them", "Send all 30 pages whole", "Send the question without them"],
+      "answer": 2,
+      "why": "At 500 pages to 200,000 tokens, 30 pages are 12,000 to 16,000, far below any limit. There is nothing to build, and the right page is always in front of the model. Retrieval can wait until size, cost or checking asks for it."
+    },
+    {
+      "id": "l2-q2",
+      "prompt": "The documents you send with each question grow from 90,000 to 110,000 tokens. What happens to the cost of sending them?",
+      "options": ["It rises by a fifth", "It rises about six times", "It stays as it was", "It falls by a tenth"],
+      "answer": 1,
+      "why": "90,000 tokens at $0.10 a million cost $0.009, and 110,000 at $0.50 a million cost $0.055. Past 100,000, the higher price applies to every token in the prompt, not only to those over the line."
+    },
+    {
+      "id": "l2-q3",
+      "prompt": "The help centre holds the fact, but none of the eight passages that were sent does, and the answer is wrong. Which step failed?",
+      "options": ["Retrieve: the search missed it", "Augment: the passages were lost", "Generate: the model misread them", "None: the documents are wrong"],
+      "answer": 0,
+      "why": "The model works with what it was sent. The fact was in an article and in none of the passages, so the search missed it. A better model or a stricter prompt cannot bring it back."
+    },
+    {
+      "id": "l2-q4",
+      "prompt": "A fare changes, and the article is corrected at noon. At one o'clock the chatbot still gives the old fare. What was forgotten?",
+      "options": ["Clearing the chat history", "Rewriting the system prompt", "Choosing a larger model", "Building the index again"],
+      "answer": 3,
+      "why": "The chatbot searches the index, not the articles. The index was made at index time, so it holds the old text until somebody builds it again, and a page that is already running keeps it until it is started again. The system prompt holds rules, not fares."
+    },
+    {
+      "id": "l2-q5",
+      "prompt": "From lesson 1. A passenger's third question goes out. What does the request carry?",
+      "options": ["Only the newest question asked", "The rules and five messages", "The three questions without replies", "A number naming the conversation"],
+      "answer": 1,
+      "why": "The model keeps nothing between requests. So the system prompt goes out again, with two earlier questions, their two replies and the new question: five messages."
+    },
+    {
+      "id": "l2-q6",
+      "prompt": "From lesson 1. The list in a reply begins with a thinking block. How does the app find the answer?",
+      "options": ["By taking the opening block", "By asking the model again", "By picking the text blocks", "By taking the longest block"],
+      "answer": 2,
+      "why": "Blocks are read by type, never by position. A thinking block is sometimes there and sometimes not, so code that counts places works one day and fails the next."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: what do you try before retrieval, what happens to the cost past 100,000 tokens, and which of the three steps uses the index?</p>
+  </section>
+
+  <p class="meta">Sources were read on 27 December 2026. The costs were worked out that day with the finished chatbot's own price list, and its search was run over the kit's golden questions. No model was called. Saltmere Ferries, its boats and its passengers are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0001-a-chat-turn.html"><span>Lesson 1</span>A chat turn, end to end</a>
+    <a class="next" href="0003-how-retrieval-works.html"><span>Lesson 3</span>How retrieval finds a chunk</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

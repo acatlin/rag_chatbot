@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1: A chat turn, end to end · A first RAG chatbot</title>
+<meta name="description" content="What a chatbot sends to the model on every turn and what comes back: the system prompt, the whole conversation, content blocks, a stop reason, a token count and a cost.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../reference/looking-ahead.html">Looking ahead</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li aria-current="step"></li><li></li><li></li><li></li><li></li>
+  </ol>
+  <p class="eyebrow">Lesson 1 of 5 · about 11 minutes</p>
+  <h1>A chat turn, end to end</h1>
+  <p class="lede">Ask a chatbot a second question and it seems to remember the first. It does not. This lesson opens one turn, the piece every chatbot is made of: what goes out, what comes back and what it costs.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Say exactly what is sent and what comes back on any turn.</p>
+  </div>
+
+  <h2 id="resend">The model remembers nothing, so the app sends it all again</h2>
+  <p>Mateo is travelling with Saltmere Ferries, a company invented for these lessons. He writes to the chatbot on its help page: <em>I'm taking the 09:00 to Varra on Saturday, on foot, with my dog.</em> It thanks him. Then he asks: <em>When do I have to be there?</em></p>
+  <p>Read that second line as a stranger would. Be where? For which sailing? The model is always that stranger, because it <a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages">keeps nothing between requests</a>: <q>By default, the Messages API is stateless, so you send the full conversation history with each request.</q> The app keeps the conversation, and sends all of it on every turn.</p>
+  <p>One question and its reply make a <a href="../reference/glossary.html#chat-turn">chat turn</a>. To Mateo, his second turn is seven words. To the app, it is a request that carries the first turn as well.<span class="snref"></span><span class="sidenote">Message threads, a feature in beta, let the API keep the conversation for a short time. Even then, <q>your application still keeps the whole conversation</q>. This module does not use them.</span></p>
+
+  <h2 id="request">What goes out: the rules, then the conversation</h2>
+  <p>Here is the request for Mateo's second turn, built by the function <code>answer</code> in the finished chatbot's <code>supportbot/core.py</code> with its search switched off, and printed without being sent. The rules are cut at the dots.</p>
+<pre><code>{
+  "model": "claude-haiku-5-5",
+  "max_tokens": 2048,
+  "output_config": {"effort": "low"},
+  "system": "You are the support assistant on a company's help page. ...",
+  "messages": [
+    {"role": "user", "content": "I'm taking the 09:00 to Varra on Saturday, on foot, with my dog."},
+    {"role": "assistant", "content": "Thank you. What would you like to know?"},
+    {"role": "user", "content": [{"type": "text", "text": "When do I have to be there?"}]}
+  ]
+}</code></pre>
+  <ul>
+    <li><strong>The settings</strong> name the model, the most tokens it may write, and how much effort to spend.</li>
+    <li><strong>The <a href="../reference/glossary.html#system-prompt">system prompt</a></strong> holds the company's rules for the assistant. It stands beside the messages and goes out again on every turn.</li>
+    <li><strong>The <a href="../reference/glossary.html#message">messages</a></strong> each have a role: <code>user</code> for the person, <code>assistant</code> for the model. Mateo typed one line; the list holds three, and grows by two on every turn.</li>
+  </ul>
+  <p>The app put the <code>assistant</code> line there, not the model. We wrote that one by hand, which <a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages">the documentation</a> allows: <q>Earlier assistant messages don’t have to come from Claude.</q> The history is whatever the app says it is.<span class="snref"></span><span class="sidenote">The newest message holds a list, not plain text. That leaves room for <a href="../reference/glossary.html#passage">passages</a> from documents in front of the question, which lesson 2 shows and lesson 4 explains.</span></p>
+
+  <h2 id="reply">What comes back: a list, a reason and a count</h2>
+  <p>No model was called for this page. This reply is <a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages">the documentation's own example</a>, from Claude Opus 5.6 and not from the model in your kit. The question was <q>What is Latin for ant?</q>, with three answers to choose from.</p>
+<pre><code>{
+  "id": "msg_01HCDu5LRGeP2o7s2xGmxyx8",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "EosnCkYICxIMMb3LzNrMu..."
+    },
+    {
+      "type": "text",
+      "text": "C"
+    }
+  ],
+  "model": "claude-opus-5-6",
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 95,
+    "output_tokens": 31
+  }
+}</code></pre>
+  <ul>
+    <li><strong>A list of <a href="../reference/glossary.html#content-block">content blocks</a>.</strong> The answer, C, is in a <code>text</code> block. A <code>thinking</code> block stands before it here, and may be missing another day. On later turns your kit sends back the reply's words without it, which <a href="https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions">the API allows</a>. The advice for the text block is <q>Find that block by its type, not by its position.</q></li>
+    <li><strong>A <a href="../reference/glossary.html#stop-reason">stop reason</a>.</strong> <code>end_turn</code> means the model finished. This module meets two more: <code>max_tokens</code>, when the answer was cut short, and <code>refusal</code>, when the model declined. A refusal arrives as <q>a normal HTTP 200 response, not an error</q> (<a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Stop reasons</a>), so the app has to look.</li>
+    <li><strong>A <a href="../reference/glossary.html#usage">usage</a> count.</strong> 95 tokens went in. 31 came out for an answer of one letter, because thinking is charged as output.</li>
+  </ul>
+  <p>Six lines of the function <code>read_reply</code>, in <code>supportbot/core.py</code>, do this reading:</p>
+<pre><code>    if reply.stop_reason == "refusal":  # safety checks stopped the reply, so what there is of it is no answer
+        return DECLINED, []
+    blocks = [block for block in reply.content if block.type == "text"]
+    text = "".join(block.text for block in blocks)
+    if reply.stop_reason == "max_tokens":
+        text += CUT_SHORT</code></pre>
+  <p>Notice the order: the refusal first, then the text, picked by type, then the note that it was cut short.</p>
+  <figure>
+    <svg class="diagram" viewBox="0 0 520 182" role="img" aria-label="Two boxes joined by an arrow through the model. Left, what goes out on every turn: the model's name and settings, the system prompt, and all the messages, oldest first. Right, what comes back: content blocks, a stop reason and a usage count.">
+      <defs>
+        <marker id="l1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <rect class="box" x="1" y="8" width="214" height="166" rx="6"/>
+      <text class="t-strong" x="14" y="32">Goes out, on every turn</text>
+      <text x="14" y="58">model and settings</text>
+      <text x="14" y="82">system prompt</text>
+      <text class="t-small" x="14" y="98">the company's rules</text>
+      <text x="14" y="124">every message so far</text>
+      <text class="t-small" x="14" y="140">user, assistant, and so on to</text>
+      <text class="t-small" x="14" y="155">the new question</text>
+      <text x="260" y="76" text-anchor="middle">model</text>
+      <path class="line" d="M217 86H301" marker-end="url(#l1-arrow)"/>
+      <rect class="box-accent" x="305" y="8" width="214" height="166" rx="6"/>
+      <text class="t-strong" x="318" y="32">Comes back</text>
+      <text x="318" y="58">content blocks</text>
+      <text class="t-small" x="318" y="74">sometimes thinking, then text</text>
+      <text x="318" y="100">stop reason</text>
+      <text class="t-small" x="318" y="116">finished, cut short or declined</text>
+      <text x="318" y="142">usage</text>
+      <text class="t-small" x="318" y="158">tokens in, tokens out</text>
+    </svg>
+    <figcaption>The left side is sent again next time, with two more messages. The drawing is ours.</figcaption>
+  </figure>
+
+  <h2 id="cost">You pay in both directions, on every turn</h2>
+  <p>A <a href="../reference/glossary.html#token">token</a> is the unit in which a model reads and writes, and in which it is priced: often only part of a word. Tokens in and tokens out have separate prices, and this model has two sets. The length of the prompt, everything that goes in, picks the set.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>Claude Haiku 5.5, the model in your kit: US dollars for a million tokens (checked 27 December 2026)</caption>
+      <thead><tr><th scope="col">Length of the prompt</th><th scope="col">Tokens in</th><th scope="col">Tokens out</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Up to 100,000 tokens</th><td>$0.10</td><td>$0.50</td></tr>
+        <tr><th scope="row">Over 100,000 tokens</th><td>$0.50</td><td>$2.50</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>At these prices a turn as small as the example costs $0.000025: one cent buys 400. The lower row is the trap: <q>a request whose prompt is over 100,000 tokens pays higher prices</q> (<a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a>), on every token and not only on those past the line. And prompts grow by themselves, since turn thirty carries the twenty-nine before it.</p>
+
+  <h2 id="key">The key stays in one file, out of Claude Code's sight</h2>
+  <p>The request above holds no API key. The library sends the key alongside, in a header, and the key decides who pays: <q>Much like a credit card number, if someone obtains and uses your API key, they incur charges on your behalf</q> (<a href="https://support.claude.com/en/articles/9767949-api-key-best-practices-keep-your-keys-safe-and-secure">API key best practices</a>). As in week one, it lives in <code>.env</code>, which git ignores. One line of <code>supportbot/config.py</code> loads it when the chatbot starts.</p>
+  <p>Claude Code never needs to see the key, and you now know why it should not. Whatever it reads joins its conversation, and <a href="https://simonwillison.net/guides/agentic-engineering-patterns/how-coding-agents-work/">the whole conversation is sent again</a> on every turn. A copy stays on your disk too: Claude Code stores <q>session transcripts locally in plaintext</q> for 30 days by default, longer in the desktop app (<a href="https://code.claude.com/docs/en/data-usage">Data usage</a>).</p>
+  <p>So the kit's settings deny it the file, with the rule <code>Read(./.env)</code>. The rule has a limit: it does not stop <q>a Python or Node script that opens files itself</q> (<a href="https://code.claude.com/docs/en/permissions">Permissions</a>). Never ask Claude Code to print the key or to test it.</p>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>A chat turn is a notebook cell whose kernel restarts before every run: no variable survives, so everything is loaded again. The analogy breaks down at the output: the same cell, data and seed give the same result, but the same request can come back in different words.</p>
+  </div>
+
+  <div class="reveal" id="l1-third-turn" data-min-chars="100">
+    <p class="reveal-title">Your turn: write out the third turn</p>
+    <p>The chatbot answers Mateo: <em>At least 15 minutes before departure.</em> His next line is: <em>And can she come into the cafe?</em> Write down everything the app now sends, in order, with the role of each message. Then say what the app checks in the reply before it shows a word of it.</p>
+    <label for="l1-answer">Your answer</label>
+    <textarea id="l1-answer" rows="8"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few lines. Writing it first is what makes the worked answer stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <p>The settings and the system prompt go out exactly as before. Then come five messages, printed here by the same code:</p>
+<pre><code>{"role": "user", "content": "I'm taking the 09:00 to Varra on Saturday, on foot, with my dog."},
+{"role": "assistant", "content": "Thank you. What would you like to know?"},
+{"role": "user", "content": "When do I have to be there?"},
+{"role": "assistant", "content": "At least 15 minutes before departure."},
+{"role": "user", "content": [{"type": "text", "text": "And can she come into the cafe?"}]}</code></pre>
+      <p>Without the oldest message, nobody could say who <em>she</em> is. With it, the model knows that she is a dog, but still not whether Saltmere lets dogs into its cafe. Nothing in the request says so, and lesson 2 starts there.</p>
+      <p>In the reply, the app looks at the stop reason, then takes the text blocks by their type.</p>
+      <p>Check yours: Are there five messages, with the new question at the end? Is the system prompt beside the list and not in it? Did you check the stop reason before the text?</p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 5 minutes</p>
+    <p><a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages">Using the Messages API</a>. Read the parts on a basic request and on several turns, then <q>Alternatives to a prefill</q>, where the reply on this page comes from. It is the official page, so trust it for what the API does today. It covers every current model, so check which one a note is about.</p>
+    <p>The prices on this page are from <a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a> (checked 27 December 2026).</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>What should an app do when a conversation gets very long? Ask the <a href="../tutor.html">AI tutor</a> to work through a chat turn, the system prompt, or tokens and cost with you. The terms on this page are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Six questions; the last two come back from the course's first week. You see why as soon as you answer.</p>
+    <script type="application/json">
+{
+  "id": "lesson-1",
+  "questions": [
+    {
+      "id": "l1-q1",
+      "prompt": "A bug makes the app send only the newest line of each chat. What will people notice?",
+      "options": ["Follow-up questions go badly wrong", "Every request fails with errors", "Each reply takes far longer", "Each turn costs far more"],
+      "answer": 0,
+      "why": "The model sees only what the request carries, so a follow-up such as 'And can she come?' refers to nothing. No error is raised. The requests are shorter and cheaper than they should be, which makes the bug easy to miss."
+    },
+    {
+      "id": "l1-q2",
+      "prompt": "The app shows an empty answer, yet usage counts 40 tokens out. The code shows whatever block comes first. What is the likely cause?",
+      "options": ["The model sent no answer", "It showed a thinking block", "The key was not accepted", "The prompt was too long"],
+      "answer": 1,
+      "why": "A reply can begin with a thinking block, and its text may be empty, as in the example on this page. Read the list by type. A key that is not accepted brings an error, not a reply with a usage count."
+    },
+    {
+      "id": "l1-q3",
+      "prompt": "A reply holds three good sentences, and its stop reason is max_tokens. What should the app do?",
+      "options": ["Show it as it stands", "Hide it as a refusal", "Show it, marked as cut", "Send the same request again"],
+      "answer": 2,
+      "why": "max_tokens means that the model ran out of room, so something is missing, however well it reads. Sending the same request again would probably meet the same limit."
+    },
+    {
+      "id": "l1-q4",
+      "prompt": "A request goes out with 120,000 tokens in its prompt. Which of its tokens are charged at the higher prices?",
+      "options": ["Only those past the line", "Only the tokens coming out", "Only those in new messages", "Every token, in and out"],
+      "answer": 3,
+      "why": "The length of the prompt picks the prices for the whole request. There is no cheaper part below the line: at 100,001 tokens in, every token costs five times what it would at 100,000."
+    },
+    {
+      "id": "l1-q5",
+      "prompt": "From week one. Claude Code offers to test your API key if you paste it into the chat. What do you do?",
+      "options": ["Paste it and delete it", "Run the test yourself instead", "Paste only its first half", "Commit the key, then ask"],
+      "answer": 1,
+      "why": "What you paste joins the conversation. It goes to the model and into a transcript on your disk, and deleting the line on your screen takes neither back. Your own terminal can run the same test while the key stays in .env."
+    },
+    {
+      "id": "l1-q6",
+      "prompt": "From week one. A pull request from Claude Code says that all tests pass, and shows no output. What do you do before you merge?",
+      "options": ["Ask whether it is sure", "Close the issue by hand", "Run the tests yourself first", "Merge it and watch main"],
+      "answer": 2,
+      "why": "That all tests pass is a claim. The evidence is the command and what it printed, so run it yourself, or send the pull request back for its output. Asking whether it is sure only brings another claim."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: what does the app send on the third turn, how does it find the answer in the reply, and when do the prices go up?</p>
+  </section>
+
+  <p class="meta">Sources were read on 27 December 2026. The requests were printed that day by the finished chatbot's own code with its search switched off (Python 3.12, anthropic 2.25.0). No model was called, and the reply is the documentation's. Saltmere Ferries, its boats and its passengers are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="../index.html"><span>Back</span>Module home</a>
+    <a class="next" href="0002-why-retrieval.html"><span>Lesson 2</span>Why a chatbot needs retrieval</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

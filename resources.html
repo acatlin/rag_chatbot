@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resources · A first RAG chatbot</title>
+<meta name="description" content="The documentation, papers and essays behind the module on a first RAG chatbot, each with what it is good for and how far to trust it.">
+<link rel="stylesheet" href="assets/css/course.css">
+<script src="assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="index.html#lessons">Lessons</a></li>
+        <li><a href="assignments.html">Assignments</a></li>
+        <li><a href="reference/looking-ahead.html">Looking ahead</a></li>
+        <li><a href="tutor.html">AI tutor</a></li>
+        <li><a href="reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="reference/glossary.html">Glossary</a></li>
+        <li><a href="resources.html" aria-current="page">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Annotated list</p>
+  <h1>Resources</h1>
+  <p class="lede">The sources behind the module, 66 in 15 groups, each with what it is good for and how far to trust it. Official documentation changes with each release, so when it and a lesson disagree, the documentation wins; please say so, and the lesson will be fixed.</p>
+
+  <h2 id="how-a-chat-model-and-a-chat-turn-work">How a chat model and a chat turn work</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://www.producttalk.org/how-does-chatgpt-work/">How Does ChatGPT Work? A Guide for the Rest of Us</a></h3>
+      <p>Read it first if token, system prompt and context window are new words to you. Goes with lesson <a href="lessons/0001-a-chat-turn.html">1</a>.</p>
+      <p class="meta"><span class="tag pick">Start here</span> <span class="tag">Article</span> Teresa Torres, Product Talk · 21 January 2026 · 24 minutes · opened 27 December 2026. Written by a product coach for readers with no engineering background; it simplifies on purpose, so use it for the picture and the official pages for the facts.</p>
+    </li>
+    <li>
+      <h3><a href="https://simonwillison.net/guides/agentic-engineering-patterns/how-coding-agents-work/">How coding agents work (a chapter of Agentic Engineering Patterns)</a></h3>
+      <p>Read it to see that a chat, and Claude Code itself, is a program replaying text to a model that remembers nothing. Goes with lessons <a href="lessons/0001-a-chat-turn.html">1</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Simon Willison · 2026 · 6 minutes · opened 27 December 2026. An independent developer who has written about these tools for years and sells no model; reliable on how the parts fit together.</p>
+    </li>
+  </ul>
+
+  <h2 id="the-claude-api">The Claude API</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages">Using the Messages API</a></h3>
+      <p>Use it to check the shape of a request and a reply: messages, roles, content blocks, stop reason and usage. Goes with lesson <a href="lessons/0001-a-chat-turn.html">1</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 8 minutes · opened 27 December 2026. The official page from the company that runs the API; authoritative on what is sent and what comes back.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Stop reasons and fallback</a></h3>
+      <p>Use the table at the top to look up what each stop reason means and what the app should do about it; this module meets three: end_turn, max_tokens and refusal. Goes with lesson <a href="lessons/0001-a-chat-turn.html">1</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 13 minutes · opened 27 December 2026. Official and authoritative; it lists nine stop reasons today, one of them in beta, so expect the list to grow.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/api/errors">Claude API errors</a></h3>
+      <p>Open it when a call fails: the list at the top says what each HTTP status means, and the part on retries says which failures the SDK tries again by itself.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 24 minutes · opened 27 December 2026. Official and authoritative on what each status means; a page to look things up in, and most of it is about cases this module never meets. Read this part: the list under "HTTP errors" and the part on retries, about 1,000 words and 5 minutes.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions">Change tools or instructions without failing the prefix check</a></h3>
+      <p>Read only the short part headed Leave out thinking. It says which thinking blocks an app may leave out when it sends a conversation back; your kit leaves out all of them.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 14 minutes · opened 27 December 2026. Official and authoritative, and written for people who run long conversations with tools; most of it is beyond this module. Read this part: the part headed Leave out thinking.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Prompting best practices</a></h3>
+      <p>Use the sections on giving Claude a role (the system prompt) and on long documents in the prompt. Goes with lessons <a href="lessons/0001-a-chat-turn.html">1</a>, <a href="lessons/0002-why-retrieval.html">2</a> and <a href="lessons/0004-answering-from-sources.html">4</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 30 minutes · opened 27 December 2026. Official advice from the model's maker, based on its own tests, which it reports without publishing the data.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/streaming">Streaming messages</a></h3>
+      <p>Use it when you want the reply to appear word by word, which the kit leaves out. Goes with lesson <a href="lessons/0001-a-chat-turn.html">1</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 9 minutes · opened 27 December 2026. Official and authoritative; most of the page is code in ten languages, so read only the Python parts.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/models/haiku-5-5/overview">Claude Haiku 5.5 (model overview)</a></h3>
+      <p>Use it for the model's context window, its two price levels and its model ID. Goes with lessons <a href="lessons/0001-a-chat-turn.html">1</a> and <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · 7 October 2026 · 4 minutes · opened 27 December 2026. The official specification of the model this module uses; check it again before you quote a price, because prices and models change.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a></h3>
+      <p>Use it to work out what one turn costs and why a prompt past 100,000 tokens costs five times as much a token on Haiku 5.5. Goes with lessons <a href="lessons/0001-a-chat-turn.html">1</a> and <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 23 minutes · opened 27 December 2026. The official price list; the only page to trust on cost, and only on the day you read it.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Token counting</a></h3>
+      <p>Use it to find out, free of charge, how many tokens a set of documents comes to before you decide on retrieval. Goes with lessons <a href="lessons/0001-a-chat-turn.html">1</a> and <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 5 minutes · opened 27 December 2026. Official; it says itself that the count is an estimate, so expect a small difference from the bill.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/about-claude/glossary">Glossary</a></h3>
+      <p>Use its entry on tokens to turn a number of characters into a rough number of tokens, and allow for the extra 30 per cent on newer models. Goes with lesson <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 7 minutes · opened 27 December 2026. Official and short; the rates it gives for tokens are approximate, as it says, and only the API gives an exact count.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Context windows</a></h3>
+      <p>Use it for the definition of a context window and for the warning that more text is not automatically better. Goes with lessons <a href="lessons/0001-a-chat-turn.html">1</a> and <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 9 minutes · opened 27 December 2026. Official, and notable because the seller of a very large context window says here that filling it has a cost in accuracy.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching</a></h3>
+      <p>Use it to see how sending the same documents on every turn is made cheaper, and for how long the discount lasts. Goes with lessons <a href="lessons/0001-a-chat-turn.html">1</a> and <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 40 minutes · opened 27 December 2026. Official and authoritative on prices and limits; long, and mostly code.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/embeddings">Embeddings</a></h3>
+      <p>Use it for the fact that Claude has no embedding model of its own, so your app needs a second model to search by meaning. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 11 minutes · opened 27 December 2026. Official about Claude; most of the page describes one paid partner, Voyage AI, so read its product advice as a recommendation and not a comparison.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/search-results">Search results</a></h3>
+      <p>Use it to see how retrieved passages are handed to Claude so that each answer can cite them by source and title. Goes with lessons <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 8 minutes · opened 27 December 2026. Official and authoritative; this is the page the kit's answering step is built on.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/build-with-claude/citations">Citations</a></h3>
+      <p>Use it to learn what a citation contains and what the API does and does not guarantee about it. Goes with lesson <a href="lessons/0004-answering-from-sources.html">4</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 9 minutes · opened 27 December 2026. Official; note exactly what it promises: that a citation points at real text you supplied, not that the sentence reads that text correctly.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">Reduce hallucinations</a></h3>
+      <p>Use it for the simplest fix of all: telling the model it may say it does not know. Goes with lesson <a href="lessons/0004-answering-from-sources.html">4</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 2 minutes · opened 27 December 2026. Official and short; it gives techniques without measurements, and says plainly that they do not remove the problem.</p>
+    </li>
+    <li>
+      <h3><a href="https://www.anthropic.com/research/contextual-retrieval">Introducing Contextual Retrieval</a></h3>
+      <p>Use it for the case against retrieval when the documents are few, and for a clear account of search by meaning beside keyword search. Goes with lessons <a href="lessons/0002-why-retrieval.html">2</a> and <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Anthropic · 19 September 2024 · 11 minutes · opened 27 December 2026. Written by Anthropic's engineers with their own test results; its rule of thumb dates from 2024, when context windows were smaller and one price applied to every prompt.</p>
+    </li>
+    <li>
+      <h3><a href="https://support.claude.com/en/articles/9767949-api-key-best-practices-keep-your-keys-safe-and-secure">API key best practices: keep your keys safe and secure</a></h3>
+      <p>Use it to decide where the key lives and what to do if it leaks. Goes with lesson <a href="lessons/0001-a-chat-turn.html">1</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic, Claude Help Center · no date given · 6 minutes · opened 27 December 2026. Official advice from the company that issues the key; sound, general and short.</p>
+    </li>
+  </ul>
+
+  <h2 id="gradio">Gradio</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://www.gradio.app/guides/creating-a-chatbot-fast">Creating a Chatbot Fast (gr.ChatInterface)</a></h3>
+      <p>Use it to read the few lines of code that turn an answering function into a chat page, and to see what the history holds. Goes with lessons <a href="lessons/0001-a-chat-turn.html">1</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Gradio · no date given · 15 minutes · opened 27 December 2026. The official guide from the library's makers; right about the current version, so check that yours matches.</p>
+    </li>
+    <li>
+      <h3><a href="https://www.gradio.app/docs/gradio/chatbot">Chatbot (component reference)</a></h3>
+      <p>Use it when you specify how the page should show an answer's sources. Goes with lessons <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Gradio · no date given · 18 minutes · opened 27 December 2026. The official reference; complete, dry, and meant to be searched and not read through.</p>
+    </li>
+  </ul>
+
+  <h2 id="rag-foundations">RAG foundations</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></h3>
+      <p>Use it for where the name comes from; the abstract is enough. Goes with lesson <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Paper</span> Patrick Lewis, Ethan Perez and ten others · 22 May 2020 · opened 27 December 2026. The paper that named RAG, accepted at the NeurIPS conference in 2020; it trained its own retriever and generator together, which is not what most people now mean by the word. Abstract read; the paper itself was opened and not read.</p>
+    </li>
+    <li>
+      <h3><a href="https://martinfowler.com/articles/gen-ai-patterns/">Emerging Patterns in Building GenAI Products</a></h3>
+      <p>The week's technical reading: read from "Embeddings" to "Putting together a Realistic RAG". Goes with lessons <a href="lessons/0002-why-retrieval.html">2</a>, <a href="lessons/0003-how-retrieval-works.html">3</a> and <a href="lessons/0004-answering-from-sources.html">4</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Bharani Subramaniam and Martin Fowler, Thoughtworks · 25 February 2025 · 38 minutes · opened 27 December 2026. Written by consultants from their own client projects; their firm sells this kind of work, but the article pushes no product, and its model names are from early 2025. Read this part: from the heading "Embeddings" to the end of "Putting together a Realistic RAG": 4,360 words, 22 minutes.</p>
+    </li>
+    <li>
+      <h3><a href="https://www.pinecone.io/learn/retrieval-augmented-generation/">Retrieval-Augmented Generation (RAG)</a></h3>
+      <p>Use it as the shortest plain account of why models need documents and of the steps from ingestion to answer. Goes with lesson <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Jenna Pederson, Pinecone · 12 June 2025 · 11 minutes · opened 27 December 2026. Clear and correct, from a company that sells a vector database, so ignore the suggestion that you need one.</p>
+    </li>
+  </ul>
+
+  <h2 id="chunking">Chunking</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://www.pinecone.io/learn/chunking-strategies/">Chunking Strategies for LLM Applications</a></h3>
+      <p>Use it to choose where to cut your articles and to write that choice into a ticket. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Roie Schwaber-Cohen and Arjun Patel, Pinecone · 22 October 2026 · 13 minutes · opened 27 December 2026. Practical and even-handed on chunking itself, though the publisher sells a vector database; it gives rules of thumb and no measurements.</p>
+    </li>
+    <li>
+      <h3><a href="https://www.trychroma.com/research/evaluating-chunking">Evaluating Chunking Strategies for Retrieval</a></h3>
+      <p>Use it as evidence that the cut changes what is found, and that a library's default cut is not safe. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Paper</span> Brandon Smith and Anton Troynikov, Chroma · 3 July 2024 · 69 minutes · opened 27 December 2026. A technical report from a vector database maker, with method, data and code published, so its numbers can be checked; not peer reviewed.</p>
+    </li>
+  </ul>
+
+  <h2 id="embeddings-and-vector-search">Embeddings and vector search</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://simonwillison.net/2023/Oct/23/embeddings/">Embeddings: What they are and why they matter</a></h3>
+      <p>Use it for the clearest picture of an embedding as a place in space, with real examples. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Simon Willison · 23 October 2023 · 23 minutes · opened 27 December 2026. An independent developer explaining what he built and showing his working; the idea has not aged, though the model names have.</p>
+    </li>
+    <li>
+      <h3><a href="https://arxiv.org/abs/2210.07316">MTEB: Massive Text Embedding Benchmark</a></h3>
+      <p>Use it, with the public leaderboard it links to, to compare embedding models, then test on your own questions. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Paper</span> Niklas Muennighoff, Nouamane Tazi, Loïc Magne and Nils Reimers · 13 October 2022 · opened 27 December 2026. The paper behind a public leaderboard for embedding models; a high rank there does not promise a good result on your documents. Abstract page read; the paper itself was not read.</p>
+    </li>
+    <li>
+      <h3><a href="https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html">Semantic Search (Sentence Transformers documentation)</a></h3>
+      <p>Use it for search by meaning in a few lines, and for how large a collection can be before you need special software. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Sentence Transformers (open-source project) · no date given · 8 minutes · opened 27 December 2026. Documentation of a widely used open library for embeddings, written by its maintainers; practical, with nothing to sell.</p>
+    </li>
+    <li>
+      <h3><a href="https://github.com/MinishLab/model2vec">Model2Vec (README)</a></h3>
+      <p>Use it to see how an embedding model can be small enough to run on a laptop with no key and no cost. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> The Minish Lab · no date given · 3 minutes · opened 27 December 2026. The makers' own page: trust it on installation and use, and treat its speed and quality figures as claims until you test them.</p>
+    </li>
+    <li>
+      <h3><a href="https://huggingface.co/minishlab/blink-8M">blink-8M (model card)</a></h3>
+      <p>Use it to see what the kit's embedding model is: a table of 30,000 word pieces with 256 numbers each, 31 MB, for English, under the MIT licence. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> The Minish Lab, on Hugging Face · no date given · 17 minutes · opened 27 December 2026. The makers' own page, last changed on 8 December 2026: trust it on size, licence and use, and treat its benchmark tables as claims until you test the model on your own questions. Read this part: the opening paragraph, above the heading "Usage": 100 words, under a minute.</p>
+    </li>
+    <li>
+      <h3><a href="https://qdrant.github.io/fastembed/">FastEmbed (documentation)</a></h3>
+      <p>Use it as the alternative small local embedding library, which runs larger models than Model2Vec. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Qdrant · no date given · 1 minute · opened 27 December 2026. Official documentation from a company that sells a vector database; the library itself is free and works without that database.</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.trychroma.com/docs/overview/getting-started">Getting Started (Chroma documentation)</a></h3>
+      <p>Use it to see what a vector store adds once an index in plain files is no longer enough. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Chroma · no date given · 3 minutes · opened 27 December 2026. Official documentation for an open-source vector store whose maker also sells a hosted version.</p>
+    </li>
+  </ul>
+
+  <h2 id="keyword-search-hybrid-search-and-reranking">Keyword search, hybrid search and reranking</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables">Practical BM25, Part 2: The BM25 Algorithm and its Variables</a></h3>
+      <p>Use it to see why a rare word counts for more than a common one in keyword search. Goes with lesson <a href="lessons/0003-how-retrieval-works.html">3</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Shane Connelly, Elastic · 19 April 2018 · 10 minutes · opened 27 December 2026. Written by the company that makes and sells the Elasticsearch search engine; it takes the formula one part at a time, and the explanation holds for other tools that use BM25.</p>
+    </li>
+    <li>
+      <h3><a href="https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html">Retrieve &amp; Re-Rank (Sentence Transformers documentation)</a></h3>
+      <p>Use it when the right passage is found but sits too low in the list; reranking goes beyond this week's kit. Goes with lessons <a href="lessons/0003-how-retrieval-works.html">3</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Sentence Transformers (open-source project) · no date given · 3 minutes · opened 27 December 2026. Documentation from the people who maintain the library; the claim of improvement comes without figures on this page.</p>
+    </li>
+  </ul>
+
+  <h2 id="citations-abstention-and-grounding">Citations, abstention and grounding</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://arxiv.org/abs/2304.09848">Evaluating Verifiability in Generative Search Engines</a></h3>
+      <p>Use it as the evidence that an answer with citations still has to be checked, sentence against source. Goes with lessons <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Paper</span> Nelson F. Liu, Tianyi Zhang and Percy Liang · 19 April 2023 · opened 27 December 2026. Academic work in which people judged the answers of four search products of early 2023; quote the lesson, and do not give the numbers as today's. Abstract page read; the paper itself was not read.</p>
+    </li>
+    <li>
+      <h3><a href="https://arxiv.org/abs/2405.20362">Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools</a></h3>
+      <p>Use it when someone tells you that adding retrieval removes made-up answers. Goes with lessons <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Paper</span> Varun Magesh, Faiz Surani, Matthew Dahl and others · 30 May 2024 · opened 27 December 2026. Academic researchers who registered their test plan in advance; the products have changed since 2024, the warning about sellers' claims has not. Abstract page read; the paper itself was not read.</p>
+    </li>
+    <li>
+      <h3><a href="https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/">Deeper insights into retrieval augmented generation: The role of sufficient context</a></h3>
+      <p>Use it to understand why a chatbot given the wrong passages may answer more confidently than one given none. Goes with lessons <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Google Research · 14 May 2025 · 9 minutes · opened 27 December 2026. Google researchers summarising their own conference paper, with results for Gemini, GPT, Claude and Gemma models; credible, and the size of the effect varies by model.</p>
+    </li>
+    <li>
+      <h3><a href="https://www.theregister.com/software/2024/02/15/air-canada-must-pay-after-chatbot-lies-to-grieving-passenger/834890">Air Canada must pay after chatbot lies to grieving passenger</a></h3>
+      <p>Use it for the real case behind this week: a company was held to what its chatbot said. Goes with lessons <a href="lessons/0002-why-retrieval.html">2</a> and <a href="lessons/0004-answering-from-sources.html">4</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Katyanna Quach, The Register · 15 February 2024 · 4 minutes · opened 27 December 2026. A news report that quotes the tribunal's written decision; the tribunal's own page could not be opened here, so the quotation is second hand.</p>
+    </li>
+  </ul>
+
+  <h2 id="checking-a-rag-system">Checking a RAG system</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html">Q: How should I approach evaluating my RAG system?</a></h3>
+      <p>Use it as the one-page method for lesson 5: check retrieval on its own first, then the answers. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag pick">Before assignment 3</span> <span class="tag">Article</span> Hamel Husain and Shreya Shankar · 10 June 2025 · 3 minutes · opened 27 December 2026. Two practitioners who teach a course on this subject; the page is short and free, and it was revised in September 2026.</p>
+    </li>
+    <li>
+      <h3><a href="https://jxnl.co/writing/2025/05/19/there-are-only-6-rag-evals/">There Are Only 6 RAG Evals</a></h3>
+      <p>Use it to name what a check compares: the question, the passages or the answer. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Jason Liu · 19 May 2025 · 9 minutes · opened 27 December 2026. A consultant who teaches RAG and promotes his own course on the page; the reasoning can be followed and checked on the page, and the title overstates its case.</p>
+    </li>
+    <li>
+      <h3><a href="https://arxiv.org/html/2401.05856">Seven Failure Points When Engineering a Retrieval Augmented Generation System</a></h3>
+      <p>Use it as a checklist of the ways a RAG chatbot fails, from missing content to an answer that leaves half out. Goes with lessons <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Paper</span> Scott Barnett, Stefanus Kurniawan, Srikanth Thudumu, Zach Brannelly and Mohamed Abdelrazek, Deakin University · 2024 · 20 minutes · opened 27 December 2026. Researchers reporting on three systems they built themselves; a small sample, and an honest and useful list.</p>
+    </li>
+    <li>
+      <h3><a href="https://hamel.dev/blog/posts/evals/">Your AI Product Needs Evals</a></h3>
+      <p>Use it after this module, to see what a trace is and how tests, people and a model as judge fit together. Goes with the <a href="reference/looking-ahead.html">Looking ahead</a> page.</p>
+      <p class="meta"><span class="tag">Article</span> Hamel Husain · 29 March 2024 · 18 minutes · opened 27 December 2026. A practitioner's account of one real product, Rechat's assistant Lucy; he sells a course on the subject and says so on the page, and the tools he names are those of 2024.</p>
+    </li>
+  </ul>
+
+  <h2 id="security">Security</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/">OWASP GenAI LLM Top 10 2026</a></h3>
+      <p>Use entries LLM01:2026 (prompt injection) and LLM09:2026 (weaknesses in retrieval and embeddings), and skip the rest this week. Goes with lesson <a href="lessons/0004-answering-from-sources.html">4</a>.</p>
+      <p class="meta"><span class="tag">Standard</span> OWASP Gen AI Security Project · 3 August 2026 · opened 27 December 2026. An open security project whose lists are the common reference; it names commercial sponsors, and the free PDF needs no sign-in. PDF opened (LLM01:2026 starts on page 10, LLM09:2026 on page 50); only those two entries were looked at, not the whole list.</p>
+    </li>
+    <li>
+      <h3><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks">Mitigate jailbreaks and prompt injections</a></h3>
+      <p>Use it for where untrusted text belongs in a request, and compare that with how your own chatbot sends its passages. Goes with lesson <a href="lessons/0004-answering-from-sources.html">4</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic · no date given · 6 minutes · opened 27 December 2026. Official advice from the model's maker; it lowers the risk and does not claim to remove it.</p>
+    </li>
+    <li>
+      <h3><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">The lethal trifecta for AI agents: private data, untrusted content, and external communication</a></h3>
+      <p>Use it to ask which of the three dangers your chatbot has, and to see why a chatbot that can only answer is safer than one that can act. Goes with lessons <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Simon Willison · 16 June 2025 · 8 minutes · opened 27 December 2026. By the independent developer who gave prompt injection its name; clear, argued from real cases, and he sells no security product.</p>
+    </li>
+  </ul>
+
+  <h2 id="when-not-to-use-rag">When not to use RAG</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://www.trychroma.com/research/context-rot">Context Rot: How Increasing Input Tokens Impacts LLM Performance</a></h3>
+      <p>Use it as the evidence that a longer prompt can give a worse answer even when it fits. Goes with lesson <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Paper</span> Kelly Hong, Anton Troynikov and Jeff Huber, Chroma · 14 July 2025 · 38 minutes · opened 27 December 2026. A technical report by a company that gains if you retrieve instead of sending everything; its code is public, and Anthropic's own page now says the same.</p>
+    </li>
+    <li>
+      <h3><a href="https://hamel.dev/notes/llm/rag/p1-intro.html">P1: I don't use RAG, I just retrieve documents</a></h3>
+      <p>Use it to settle what people mean by "RAG is dead", and what they do not mean. Goes with lesson <a href="lessons/0002-why-retrieval.html">2</a>.</p>
+      <p class="meta"><span class="tag">Talk notes</span> Hamel Husain, notes on a talk by Benjamin Clavié · 25 June 2025 · 6 minutes · opened 27 December 2026. Written notes on a 25-minute talk by a retrieval researcher; the host promotes his own course on the page, and the notes and video are free.</p>
+    </li>
+  </ul>
+
+  <h2 id="looking-ahead-to-graphrag">Looking ahead to GraphRAG</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://arxiv.org/abs/2404.16130">From Local to Global: A Graph RAG Approach to Query-Focused Summarization</a></h3>
+      <p>Use it to see which kind of question passage retrieval cannot answer: one about the whole collection. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Paper</span> Darren Edge, Ha Trinh and others, Microsoft Research · 24 April 2024 · opened 27 December 2026. The paper by the team that built GraphRAG, reporting its own comparison with plain RAG, so read the gains with care. Abstract read; the paper itself was opened and not read.</p>
+    </li>
+    <li>
+      <h3><a href="https://microsoft.github.io/graphrag/">Welcome to GraphRAG (documentation)</a></h3>
+      <p>Use it for the next module's vocabulary: entities, relationships, communities, global search and local search. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Microsoft Research · no date given · 4 minutes · opened 27 December 2026. The makers' own page, so it describes the gains more fully than the cost, which its getting-started page warns about.</p>
+    </li>
+    <li>
+      <h3><a href="https://microsoft.github.io/graphrag/get_started/">Getting Started (GraphRAG documentation)</a></h3>
+      <p>Use it if you try GraphRAG yourself, and start with its small sample, as it asks you to, before you index documents of your own. Goes with the <a href="reference/looking-ahead.html">Looking ahead</a> page.</p>
+      <p class="meta"><span class="tag">Documentation</span> Microsoft Research · no date given · 3 minutes · opened 27 December 2026. The makers' own instructions, frank that the method is costly, though they put no figure on it; the example is set up for models from OpenAI and Azure.</p>
+    </li>
+    <li>
+      <h3><a href="https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/">LazyGraphRAG: Setting a new standard for quality and cost</a></h3>
+      <p>Use it to see that the cost of a graph depends on when the work is done: this version leaves most of it until a question arrives. Goes with the <a href="reference/looking-ahead.html">Looking ahead</a> page.</p>
+      <p class="meta"><span class="tag">Article</span> Darren Edge, Ha Trinh and Jonathan Larson, Microsoft Research · 25 November 2024 · 15 minutes · opened 27 December 2026. The makers' own test, on 100 questions they generated, with a model comparing the answers; a note of June 2025 says that the method is now part of Microsoft's own Azure products.</p>
+    </li>
+    <li>
+      <h3><a href="https://arxiv.org/html/2506.05690v3">When to use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation</a></h3>
+      <p>Use it before you choose a graph: in its own tests plain RAG was as good or better at finding one simple fact, and graphs were better at complex reasoning and summaries. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Paper</span> Zhishang Xiang and others · 6 June 2025 · opened 27 December 2026. An academic comparison from university researchers, revised in February 2026 and hard going beyond the abstract; the line this module quotes, that GraphRAG often does worse than plain RAG, reports other studies and is not its own result. The abstract and the numbered observations were read, not the whole paper.</p>
+    </li>
+    <li>
+      <h3><a href="https://hamel.dev/notes/llm/rag/p7-graph-db.html">P7: You Don't Need a Graph DB (Probably)</a></h3>
+      <p>Use it before you choose a graph: it separates the idea of a graph from the need to buy a database for one. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Talk notes</span> Hamel Husain and Jo Kristian Bergum · 12 July 2025 · 6 minutes · opened 27 December 2026. Notes on a talk by a search engineer of 25 years' standing who has worked for search companies; opinion, well argued.</p>
+    </li>
+    <li>
+      <h3><a href="https://github.com/anthropics/claude-cookbooks/blob/main/capabilities/knowledge_graph/guide.ipynb">Knowledge Graph Construction with Claude (notebook)</a></h3>
+      <p>Use it as the practical bridge to the GraphRAG module: a graph built in memory, with no database. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic, Claude Cookbooks · no date given · opened 27 December 2026. An official worked example, small enough to read in full; running it costs money, and we read it and did not run it.</p>
+    </li>
+  </ul>
+
+  <h2 id="directing-a-coding-agent">Directing a coding agent</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://code.claude.com/docs/en/memory">How Claude remembers your project (CLAUDE.md)</a></h3>
+      <p>Use it to write the short file of project rules that Claude Code reads at the start of every session. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic, Claude Code documentation · no date given · 36 minutes · opened 27 December 2026. Official and current (last changed 23 December 2026); it is frank that instructions are advice to the agent and not a lock.</p>
+    </li>
+    <li>
+      <h3><a href="https://code.claude.com/docs/en/permissions">Configure permissions</a></h3>
+      <p>Use it to keep the agent out of your .env file, and to learn why a deny rule alone is not enough. Goes with lessons <a href="lessons/0001-a-chat-turn.html">1</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic, Claude Code documentation · no date given · 65 minutes · opened 27 December 2026. Official and current (last changed 26 December 2026), including a plain list of what a deny rule does not stop.</p>
+    </li>
+    <li>
+      <h3><a href="https://code.claude.com/docs/en/data-usage">Data usage</a></h3>
+      <p>Use it to find out what Claude Code keeps on your disk, what it sends to Anthropic, and whether your account lets your sessions be used for training. Goes with lesson <a href="lessons/0001-a-chat-turn.html">1</a>.</p>
+      <p class="meta"><span class="tag">Documentation</span> Anthropic, Claude Code documentation · no date given · 12 minutes · opened 27 December 2026. Official and current (last changed 23 December 2026); it is the company's own statement of what it does with your data, which depends on the plan you are on.</p>
+    </li>
+    <li>
+      <h3><a href="https://code.claude.com/docs/en/best-practices">Best practices for Claude Code</a></h3>
+      <p>Use it to give the agent a check it can run and to ask it for evidence instead of a claim. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag pick">Before assignment 2</span> <span class="tag">Documentation</span> Anthropic, Claude Code documentation · no date given · 35 minutes · opened 27 December 2026. Official advice from the tool's makers, drawn from their own use; no measurements are given.</p>
+    </li>
+    <li>
+      <h3><a href="https://dannorth.net/blog/whats-in-a-story/">What's in a Story?</a></h3>
+      <p>Use it to write acceptance criteria that say what the chatbot must do in one named situation. Goes with lesson <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Dan North · 11 February 2007 · 11 minutes · opened 27 December 2026. By the person who introduced behaviour-driven development, where the Given, When, Then form comes from; old, short and still clear.</p>
+    </li>
+  </ul>
+
+  <h2 id="deciding-what-the-chatbot-should-do">Deciding what the chatbot should do</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://insidegovuk.blog.gov.uk/2024/11/28/how-were-designing-gov-uk-chat/">How we're designing GOV.UK Chat</a></h3>
+      <p>First part of the week's product-side reading: how a real chatbot tells people what it can and cannot do. Goes with lessons <a href="lessons/0002-why-retrieval.html">2</a> and <a href="lessons/0004-answering-from-sources.html">4</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Government Digital Service, United Kingdom · 28 November 2024 · 7 minutes · opened 27 December 2026. The team's own account of its public service, so expect the good news first; the tests and the changes they led to are described openly.</p>
+    </li>
+    <li>
+      <h3><a href="https://insidegovuk.blog.gov.uk/2026/03/16/5-things-we-learned-testing-gov-uk-chat-an-ai-assistant-for-government/">5 things we learned testing GOV.UK Chat: an AI assistant for government</a></h3>
+      <p>Second part of the product-side reading: what people asked, what went unanswered, and what the team did about it. Goes with lessons <a href="lessons/0002-why-retrieval.html">2</a>, <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Government Digital Service, United Kingdom · 16 March 2026 · 7 minutes · opened 27 December 2026. The same team reporting its own figures, which nobody outside has checked; rare in giving an answer rate and an accuracy rate at all.</p>
+    </li>
+    <li>
+      <h3><a href="https://insidegovuk.blog.gov.uk/2026/05/15/developing-gov-uk-chat-our-data-science-and-ai-engineering-journey/">Developing GOV.UK Chat: Our data science and AI engineering journey</a></h3>
+      <p>Third part of the product-side reading: how a real team decided when to answer in part and when to say nothing. Goes with lessons <a href="lessons/0002-why-retrieval.html">2</a>, <a href="lessons/0003-how-retrieval-works.html">3</a>, <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a>.</p>
+      <p class="meta"><span class="tag">Article</span> Government Digital Service, United Kingdom · 15 May 2026 · 8 minutes · opened 27 December 2026. The builders describing their own system; specific about how it retrieves, refuses and is checked, and naturally kind to their own choices.</p>
+    </li>
+  </ul>
+
+  <h2 id="tools-to-install">Tools to install</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://docs.astral.sh/uv/getting-started/installation/">Installing uv</a></h3>
+      <p>Use it to install uv, which the kit needs: one command for Windows, another for macOS and Linux. Goes with the <a href="index.html">home</a> and <a href="assignments.html">assignments</a> pages.</p>
+      <p class="meta"><span class="tag">Documentation</span> Astral · no date given · 3 minutes · opened 27 December 2026. The makers' own page, last changed on 17 December 2026; the command runs a script from the internet on your computer, so copy it from here and from nowhere else.</p>
+    </li>
+    <li>
+      <h3><a href="https://cli.github.com/">GitHub CLI: Take GitHub to the command line</a></h3>
+      <p>Use it to get gh, the command that lets you and Claude Code work with issues and pull requests from the terminal. Goes with the <a href="index.html">home</a> page.</p>
+      <p class="meta"><span class="tag">Documentation</span> GitHub · no date given · 3 minutes · opened 27 December 2026. GitHub's own page for its own free, open-source tool; it also advertises GitHub Copilot, which this module does not use.</p>
+    </li>
+  </ul>
+
+  <p class="meta">Every link was opened on 27 December 2026. The module's examples use invented companies; none of these sources mentions them.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="reference/looking-ahead.html"><span>Reference</span>Looking ahead</a>
+    <a class="next" href="index.html"><span>Back</span>Module home</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the Resources page.</p>
+  </div>
+</footer>
+</body>
+</html>

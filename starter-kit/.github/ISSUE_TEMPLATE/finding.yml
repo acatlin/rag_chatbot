@@ -1,0 +1,66 @@
+name: Finding
+description: A golden question that failed, for Claude Code to mend.
+title: "Finding: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write this for someone who has not seen the golden run: a teammate, or a coding agent. They should be able to see the failure, mend its cause, and show that it is mended.
+  - type: input
+    id: question
+    attributes:
+      label: Which golden question
+      description: Its id and its words.
+      placeholder: "g00: ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What was expected
+      description: The evidence, the article that holds it, and what a good answer says.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What was found, what the assistant said, and which of the four checks failed.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Which kind of failure
+      options:
+        - "Retrieval failure: some of the evidence was not among the passages"
+        - "Answer failure: the evidence was there, and the answer did not use it, got it wrong or did not cite it"
+        - "Missed hand-over: it answered where it should have handed over"
+        - "Wrong check: the answer is right and the check is not"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence from the run file
+      description: The name of the file in runs/, and the lines that show it, such as the ids of the passages and their scores.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What will show that it is mended, and that nothing else broke. Name the command to run.
+      placeholder: |
+        - [ ] ...
+        - [ ] No golden question that passed before fails now, or the pull request names it and says why.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What the fix must not change, such as the golden question itself.
+    validations:
+      required: true

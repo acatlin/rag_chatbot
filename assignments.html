@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignments · A first RAG chatbot</title>
+<meta name="description" content="Three assignments on one invented company, done in order in one week: specify what a RAG chatbot must answer, direct Claude Code through three pull requests, then check it, sort its failures and send one back.">
+<link rel="stylesheet" href="assets/css/course.css">
+<script src="assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="index.html#lessons">Lessons</a></li>
+        <li><a href="assignments.html" aria-current="page">Assignments</a></li>
+        <li><a href="reference/looking-ahead.html">Looking ahead</a></li>
+        <li><a href="tutor.html">AI tutor</a></li>
+        <li><a href="reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="reference/glossary.html">Glossary</a></li>
+        <li><a href="resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Three assignments, one company</p>
+  <h1>Assignments</h1>
+  <p class="lede">You specify, direct and check a support chatbot for Quillon Espresso, an invented maker of home espresso machines. Claude Code writes the code. You decide what it has to do, and you find out whether it does.</p>
+
+  <p>Do the three in order, because each needs the one before it. They take about 290 minutes in all. The due dates are on the course page, and finishing early is fine. This page is the overview: the full instructions are in the kit, one folder for each assignment.</p>
+
+  <h2 id="kit">The kit</h2>
+  <p><a class="button" href="downloads/rag-kit.zip">Download the kit</a></p>
+  <p>The kit is the chatbot with its working parts left out. The articles, the tests and the scripts are finished.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>What is in the kit</caption>
+      <thead><tr><th scope="col">Path</th><th scope="col">What it holds</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>world/</code></th><td>The invented company: its policy of eleven rules, its 48 help articles and its twenty golden questions</td></tr>
+        <tr><th scope="row"><code>supportbot/</code>, <code>app.py</code></th><td>The chatbot and its chat page. A part that is not built yet names the ticket that builds it</td></tr>
+        <tr><th scope="row"><code>tests/</code></th><td>What each ticket has to do. The tests never call the model</td></tr>
+        <tr><th scope="row"><code>scripts/</code></th><td>The commands: one question to the model, the index, a search, the golden run</td></tr>
+        <tr><th scope="row"><code>docs/</code>, <code>golden/</code></th><td>Your specification, your findings and your own golden questions</td></tr>
+        <tr><th scope="row"><code>assignments/</code></th><td>Instructions, a rubric and a hand-in form for each assignment</td></tr>
+        <tr><th scope="row"><code>tools/</code></th><td>The hand-in check and the due dates. The check prints one line for each thing it looks at, and it cannot tell whether your work is good</td></tr>
+        <tr><th scope="row"><code>CLAUDE.md</code>, <code>.claude/</code></th><td>How Claude Code works here, settings that stop its file tools from opening your key and deny it the command <code>gh pr merge</code>, and two skills: <code>/tutor</code> and <code>/drift-check</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="setup">Set up once</h2>
+  <p>This is the first step of assignment 1, about 15 minutes. You need, from the course's first week: git, the GitHub command line signed in, Claude Code signed in with your plan, Matt Pocock's skills, and an API key from an account with a spend limit. On Windows, type every command in Git Bash.</p>
+  <ol class="steps">
+    <li><h3>Install uv</h3><p>It installs Python and every package that the kit needs. On Windows: <code>winget install --id=astral-sh.uv -e</code>. For other systems, see <a href="https://docs.astral.sh/uv/getting-started/installation/">Installing uv</a>. Then open a new terminal.</p></li>
+    <li><h3>Make it your repository</h3><p>Unpack the kit, and rename the folder <code>rag-kit</code> that comes out of it to <code>quillon-rag-bot</code>. The right folder has <code>README.md</code> in it: Windows may put it inside a second folder of the same name. Keep it outside OneDrive, iCloud and Dropbox. The repository is public. From inside the folder:</p>
+<pre><code>git init -b main
+git add .
+git commit -m "The starter kit"
+gh repo create quillon-rag-bot --public --source . --push</code></pre></li>
+    <li><h3>Add the packages and your key</h3><p>Run <code>uv sync</code>, then <code>cp .env.example .env</code>, and paste your key into <code>.env</code> in an editor. It goes there and nowhere else. <a href="lessons/0001-a-chat-turn.html#key">Lesson 1</a> says why.</p></li>
+    <li><h3>Check it</h3><p><code>uv run pytest tests/test_kit.py</code> ends with <code>21 passed</code>. The first start prints nothing for a minute or more. Let it run.</p></li>
+  </ol>
+  <p>Only calls to the model cost money: under a tenth of a cent for a question, about two cents for a full golden run, and well under one dollar for the week. These are estimates, from the prices of 27 December 2026 and one run of the finished chatbot on that day.</p>
+
+  <h2 id="a1">Assignment 1: specify</h2>
+  <p class="meta">What should it answer, and how will you know? · about 70 minutes · lessons 1 to 5</p>
+  <p>Ines runs the support desk at Quillon Espresso. Most of her Monday messages ask something that the help centre already answers, and she wants an assistant on the help page that finds it. Two things worry her: an answer that is wrong, and an answer that nobody can trace. Before anything is built, you write down what the assistant must do and how the two of you will know that it does. Claude Code builds nothing yet: it may explain an article or a term, and it may question you before you write.</p>
+  <ol>
+    <li>Set up the kit (15 minutes).</li>
+    <li>Ask the model one question with no documents, then open the article and compare (5 minutes). <a href="lessons/0001-a-chat-turn.html">Lesson 1</a> explains what comes back, and <a href="lessons/0002-why-retrieval.html">lesson 2</a> why the model cannot know the answer.</li>
+    <li>Read the company, its policy and four articles (10 minutes).</li>
+    <li>Write the specification: who asks, what the assistant must answer and must refuse, and what "cited" means (12 minutes). <a href="lessons/0004-answering-from-sources.html#proves">Lesson 4</a> says what a citation proves. Recommended first: let Claude Code question you with <code>/mattpocock-skills:grill-me</code>. The kit gives the whole line.</li>
+    <li>Write six golden questions: five with the exact words that a right answer rests on, and one that has to be refused (12 minutes). See <a href="lessons/0005-direct-and-check.html#golden-questions">lesson 5</a>.</li>
+    <li>Open three tickets on GitHub, with <a href="lessons/0005-direct-and-check.html#acceptance-criteria">acceptance criteria</a> that somebody else can check (12 minutes).</li>
+    <li>Hand in (4 minutes).</li>
+  </ol>
+  <p>It ends when your specification, six golden questions and three tickets are on GitHub, and <code>uv run python tools/check.py a1</code> finds nothing to fix.</p>
+  <div class="table-wrap">
+    <table id="rubric-a1">
+      <caption>How assignment 1 is marked: each line is met or not met</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">Met when</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">The check passes</th><td>Met when <code>uv run python tools/check.py a1</code> finds nothing to fix in your repository.</td></tr>
+        <tr><th scope="row">Refusals rest on the policy</th><td>Met when every row under "What it must refuse" names a rule of <code>world/policies.md</code> that covers the case, and the hand-over is written out word for word.</td></tr>
+        <tr><th scope="row">"Cited" can be checked</th><td>Met when that part of the specification says which sentences need a source, and names one thing that a citation does not prove.</td></tr>
+        <tr><th scope="row">The questions test something</th><td>Met when the two questions in a customer's words share no important word with their evidence, and the two-article question cannot be answered from either article alone.</td></tr>
+        <tr><th scope="row">The tickets can be built from</th><td>Met when a marker who picks one acceptance criterion from each ticket can say what to run or read to decide whether it is met.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="a2">Assignment 2: direct</h2>
+  <p class="meta">Three tickets, three pull requests · about 110 minutes · lessons 3 to 5</p>
+  <p>Ines has read your specification and said yes, with one condition. An assistant that the company tried last year told a customer to take the cover off a machine, although the tests had passed and the people who built it had said that it was ready. So she will ask the same thing about every change: how do you know? Claude Code writes the code and opens one pull request for each ticket. You check each one against its issue, write down the evidence, and merge.</p>
+  <ol>
+    <li>Ticket 1, a chat that talks: hand it over, check it, merge it (30 minutes).</li>
+    <li>Ask three golden questions with no documents, and keep the answers (8 minutes).</li>
+    <li>Ticket 2, find the right chunk: the same round (27 minutes). <a href="lessons/0003-how-retrieval-works.html">Lesson 3</a> shows what to look for in a search result.</li>
+    <li>Run the golden questions, search only, and write down what was not found (10 minutes).</li>
+    <li>Ticket 3, answer from sources, or say so: the same round. Then trace one answer from the question to the article (28 minutes). See <a href="lessons/0004-answering-from-sources.html#dont-know">lesson 4</a>.</li>
+    <li>Hand in (7 minutes).</li>
+  </ol>
+  <p>Claude Code may start two of Matt Pocock's skills by itself: <code>tdd</code> to build and <code>pr</code> to write the description. Recommended once, on ticket 3: <code>/mattpocock-skills:code-review</code>. Each point in its report is a lead, not evidence, until you have checked it.</p>
+  <p>It ends when the third pull request is merged on GitHub, and <code>uv run python tools/check.py a2</code> finds nothing to fix.</p>
+  <div class="table-wrap">
+    <table id="rubric-a2">
+      <caption>How assignment 2 is marked: each line is met or not met</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">Met when</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">The check passes</th><td>Met when <code>uv run python tools/check.py a2</code> finds nothing to fix in your repository.</td></tr>
+        <tr><th scope="row">Every criterion has evidence</th><td>Met when each row of <code>PR-REVIEW.md</code> names a command and what it printed, a line of code, or an answer that was read. "Looks good" is not evidence, and neither is a skill's report that nobody has checked.</td></tr>
+        <tr><th scope="row">The evidence came first</th><td>Met when each of the three pull requests has your comment with that evidence from before the merge.</td></tr>
+        <tr><th scope="row">With and without documents</th><td>Met when three answers from after ticket 1 stand beside what the articles say.</td></tr>
+        <tr><th scope="row">One answer is traced</th><td>Met when the cited words of the traced answer stand in the article that it names, letter for letter.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="a3">Assignment 3: check</h2>
+  <p class="meta">Sort the failures, send one back · about 110 minutes, 30 of them the video · lesson 5</p>
+  <p>Ines has the assistant open on her own screen, and she likes it. Before customers see it, she asks two questions: how often is it wrong, and what kind of wrong? If the search misses an article, her writers can help. If the assistant had the article and still got it wrong, they cannot. You run every golden question, decide the kind of each failure, and write one up so that Claude Code can mend it. Then you show what changed, and what got worse.</p>
+  <ol>
+    <li>The first golden run (8 minutes).</li>
+    <li>Sort every failure with the <a href="lessons/0005-direct-and-check.html#golden-run">four questions of lesson 5</a> (25 minutes).</li>
+    <li>Write one finding as an issue (10 minutes).</li>
+    <li>The <a href="lessons/0005-direct-and-check.html#second-pass">second pass</a>: hand the finding over, check the repair, run the questions again, merge (20 minutes).</li>
+    <li>Compare the two runs, question by question, and say what happened to each two-article question (10 minutes).</li>
+    <li>Record the video (30 minutes).</li>
+    <li>Hand in (7 minutes).</li>
+  </ol>
+  <p>For a finding of the kind <code>retrieval</code>, <code>/mattpocock-skills:diagnosing-bugs</code> is recommended. It has to show the failure with one command before it guesses at a cause.</p>
+  <p>It ends when one finding is mended by a merged pull request, your findings page is finished and your video is handed in, and <code>uv run python tools/check.py a3</code> finds nothing to fix.</p>
+  <div class="table-wrap">
+    <table id="rubric-a3">
+      <caption>How assignment 3 is marked: each line is met or not met</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">Met when</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">The check passes</th><td>Met when <code>uv run python tools/check.py a3</code> finds nothing to fix in your repository.</td></tr>
+        <tr><th scope="row">The kind follows from the evidence</th><td>Met when, for any two rows of the failure table, the evidence is in the run file and settles the kind.</td></tr>
+        <tr><th scope="row">The finding stands alone</th><td>Met when somebody who has not seen the golden run could see the failure, mend it and show that it is mended, from the issue alone.</td></tr>
+        <tr><th scope="row">The comparison is honest</th><td>Met when <code>docs/findings.md</code> names every question whose checks changed between the two runs, those that got worse included, and says what happened to each two-article question.</td></tr>
+        <tr><th scope="row">The video shows the work</th><td>Met when it runs 3 to 7 minutes and shows the assistant answering and handing over, one answer traced to its article, and what changed between the two runs.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="hand-in">Handing it in</h2>
+  <p>Each assignment has a page <code>SUBMIT.md</code>. Fill it in, commit and push it, run the check, and mend every <code>[FAIL]</code>. A line that says it cannot be mended stays: say so in <code>SUBMIT.md</code>. A <code>[NOTE]</code> does not stop you. Then paste the text of <code>SUBMIT.md</code> into the course page.</p>
+  <p>Assignment 3 also asks for a <a href="reference/glossary.html#video-explainer">video explainer</a> of 3 to 7 minutes, your screen with your voice, in this order:</p>
+  <ol>
+    <li><strong>The assistant running.</strong> One question that it answers with its sources, and one that it hands over.</li>
+    <li><strong>One answer, traced.</strong> From the question, to the passages, to the cited words, to the article.</li>
+    <li><strong>The second pass.</strong> The failure, its kind and the evidence for it, then what changed between the two runs, and what got worse if anything did.</li>
+  </ol>
+
+  <h2 id="agents">Working with Claude Code in these assignments</h2>
+  <ul>
+    <li><strong>One issue, one session.</strong> Start a new session for each issue and type <code>Work on issue #&lt;number&gt;. Follow CLAUDE.md.</code></li>
+    <li><strong>Send it back with evidence.</strong> Say in a comment what is missing and how you saw it. Then type <code>Address the review on pull request #&lt;number&gt;. Follow CLAUDE.md.</code> in a new session.</li>
+    <li><strong>You merge, after you have checked.</strong> Code reaches <code>main</code> only through a pull request. Your own pages, such as the specification and the findings, you commit to <code>main</code> yourself.</li>
+    <li><strong>Its description is not evidence.</strong> Evidence is a command and what it printed, a line of code, or an answer that you read.</li>
+    <li><strong>The key stays in <code>.env</code>.</strong> Never paste it on a command line or into a chat.</li>
+    <li><strong>Skills are recommended, never needed.</strong> The kit names some of Matt Pocock's skills at the steps where they fit. Nothing that is marked needs them. Always type the prefix, as in <code>/mattpocock-skills:grill-me</code>.</li>
+  </ul>
+
+  <div class="callout ask">
+    <p class="callout-title">Stuck?</p>
+    <p>Use the <a href="tutor.html">AI tutor</a>: it asks before it tells, and it is told not to do your assignment for you. The <a href="reference/cheat-sheet.html">cheat sheet</a> has the kit's own commands.</p>
+  </div>
+
+  <p class="meta">Quillon Espresso, its machines, help centre, policy and questions are invented for this module. The steps, the minutes and the rubrics are the kit's, as of 27 December 2026. The minutes and the costs are estimates.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="lessons/0005-direct-and-check.html"><span>Lesson 5</span>Direct the build, then check it</a>
+    <a class="next" href="tutor.html"><span>Practice</span>The AI tutor</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

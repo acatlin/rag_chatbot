@@ -1,0 +1,11 @@
+{
+  "autoMemoryEnabled": false,
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(gh pr merge *)",
+      "PowerShell(gh pr merge *)"
+    ]
+  }
+}

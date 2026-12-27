@@ -1,0 +1,8 @@
+# Text is stored with LF on every system, so that a file is the same on Windows and on a Mac.
+* text=auto eol=lf
+# The embedding model stays exactly as it was published, and a run file as the scripts wrote it.
+models/** -text
+runs/** -text
+*.npy binary
+*.png binary
+*.mp4 binary

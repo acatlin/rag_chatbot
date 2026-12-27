@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A first RAG chatbot</title>
+<meta name="description" content="A one-week module for graduate students who build with coding agents: direct Claude Code to build a small support chatbot that answers from a company's help centre, shows where each answer came from, and says so when it has no source.">
+<link rel="stylesheet" href="assets/css/course.css">
+<script src="assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="index.html#lessons">Lessons</a></li>
+        <li><a href="assignments.html">Assignments</a></li>
+        <li><a href="reference/looking-ahead.html">Looking ahead</a></li>
+        <li><a href="tutor.html">AI tutor</a></li>
+        <li><a href="reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="reference/glossary.html">Glossary</a></li>
+        <li><a href="resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose wide">
+  <div class="hero">
+    <p class="eyebrow">A one-week module for graduate students who build with coding agents</p>
+    <h1>Build a chatbot that answers from your documents</h1>
+    <p class="lede">A language model does not know what your company's help pages say today, and it can still write a confident answer about them. In this module you direct a coding agent to build a small support chatbot that answers from a company's help centre, shows where each answer came from, and says so when it has no source.</p>
+  </div>
+
+  <p>The argument of the week is one line: you cannot check an answer you cannot trace. A reply that sounds right and a reply that is right look the same on the screen. So you build the smallest chatbot that shows its sources, in which every answer can be opened to the passages it rests on. The pattern has a name, <a href="reference/glossary.html#rag">retrieval-augmented generation</a>, or RAG, and the <a href="https://arxiv.org/abs/2005.11401">2020 paper that named it</a> began from the same complaint about models on their own: <q>providing provenance for their decisions and updating their world knowledge remain open research problems</q>.</p>
+
+  <p>Claude Code writes all the code. You decide what the chatbot must answer and what it must refuse, turn that into three tickets, and read each pull request against its acceptance criteria. Then you run questions whose evidence you already know. When one fails, you can say where: the right passage was never found, or it was found and the answer misused it, or the chatbot answered where it should have handed over, or the check itself was wrong.</p>
+
+  <p><a class="button" href="lessons/0001-a-chat-turn.html">Start with lesson 1</a> <a class="button secondary" href="assignments.html">See the assignments</a></p>
+
+  <h2 id="who">Who it is for</h2>
+  <p>You study data science and you already direct a coding agent: an issue goes in, a pull request comes back, and you decide whether to merge it. You have never built a chatbot, called a model from a program, or used an embedding. Nothing here assumes that you have. You will read a little code in order to understand it, and you will not be asked to write any.</p>
+
+  <h3 id="before-you-start">What you need before you start</h3>
+  <ul class="checklist">
+    <li>Claude Code, signed in with a subscription</li>
+    <li>Matt Pocock's skills for Claude Code, from the course's first week: <code>claude plugin list</code> shows <code>mattpocock-skills</code> as enabled</li>
+    <li>A GitHub account, with the <a href="https://cli.github.com/">GitHub command line</a> (<code>gh</code>) signed in, and Git</li>
+    <li>An Anthropic API key from an account with a spend limit, kept in a <code>.env</code> file that Git ignores and that the kit's settings stop Claude Code's file tools from opening</li>
+    <li><a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, which installs the kit's packages, and the right Python if yours is another version. If you have not used uv before, install it first: it is one command</li>
+    <li>Under one dollar of API credit. That is our estimate for the whole week with the small model the kit uses</li>
+  </ul>
+
+  <h3 id="wins">What you can do at the end</h3>
+  <ol>
+    <li>Say exactly what an app sends to the model on any chat turn, and what comes back.</li>
+    <li>Decide whether a job needs retrieval at all, and say what to try first.</li>
+    <li>Explain how a retriever picks passages, predict what it returns for a question, and explain a miss.</li>
+    <li>Tell a grounded answer from an ungrounded one by reading its citations, and say what a citation does not prove.</li>
+    <li>Write tickets that Claude Code can build the chatbot from, and golden questions that name the evidence a right answer rests on.</li>
+    <li>Run those questions, sort each failure into retrieval, answer, hand-over or check, send one back to the agent, and show what changed.</li>
+  </ol>
+
+  <h2 id="plan">How the week runs</h2>
+  <ol class="path wide">
+    <li><strong>Before the class meeting</strong>Read <a href="lessons/0001-a-chat-turn.html">lesson 1</a> and <a href="lessons/0002-why-retrieval.html">lesson 2</a>, and do the technical reading. Download the <a href="assignments.html#kit">kit</a> and set it up.</li>
+    <li><strong>In the class meeting · 60 minutes</strong>One turn from end to end, why retrieval, how a passage is found, answering from sources, and how to direct the build and check it. Coming live is optional, and the meeting is recorded.</li>
+    <li><strong>After the class meeting</strong>Read lessons <a href="lessons/0003-how-retrieval-works.html">3</a>, <a href="lessons/0004-answering-from-sources.html">4</a> and <a href="lessons/0005-direct-and-check.html">5</a> and the product reading before you finish the first assignment, because its questions and tickets rest on them. Then do <a href="assignments.html">the three assignments</a> in order: specify, direct, check. The four demonstrations are recordings that your course posts beside this site: watch each one as you reach the assignment it prepares.</li>
+    <li><strong>At any time</strong>The <a href="tutor.html">AI tutor</a> for practice on any concept, the <a href="reference/cheat-sheet.html">cheat sheet</a> beside your work, and the <a href="reference/glossary.html">glossary</a> when a word is new.</li>
+  </ol>
+
+  <h3 id="week">The week in parts and minutes</h3>
+  <div class="table-wrap">
+    <table>
+      <caption>Where the time goes. These are estimates, and yours will differ</caption>
+      <thead><tr><th scope="col">Part</th><th scope="col">What it is</th><th scope="col">Minutes</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Technical reading</th><td>Part of <a href="https://martinfowler.com/articles/gen-ai-patterns/">Emerging Patterns in Building GenAI Products</a>: from its heading <q>Embeddings</q> to the end of <q>Putting together a Realistic RAG</q></td><td>22</td></tr>
+        <tr><th scope="row">Product reading</th><td><a href="resources.html#deciding-what-the-chatbot-should-do">Three posts by the team behind GOV.UK Chat</a>, on what a chatbot should and should not answer</td><td>22</td></tr>
+        <tr><th scope="row">Lessons</th><td>Five short lessons on this site, each with an exercise and a quiz</td><td>55</td></tr>
+        <tr><th scope="row">Demonstrations</th><td>Four short recordings on a second invented company</td><td>30</td></tr>
+        <tr><th scope="row">Class meeting</th><td>One meeting, optional and recorded</td><td>60</td></tr>
+        <tr><th scope="row">Assignment 1: specify</th><td>What it should answer, and how you will know</td><td>70</td></tr>
+        <tr><th scope="row">Assignment 2: direct</th><td>Three tickets, three pull requests</td><td>110</td></tr>
+        <tr><th scope="row">Assignment 3: check</th><td>Sort the failures, send one back, and record a short video explainer</td><td>110</td></tr>
+        <tr><th scope="row">Quizzes and discussion</th><td>Two quizzes and two discussion prompts</td><td>50</td></tr>
+        <tr><th scope="row">The whole week</th><td>About eight and three quarter hours</td><td>529</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="lessons">Five lessons</h2>
+  <p>Each takes ten to twelve minutes and leaves you able to do one thing you could not do before. Each ends with a short quiz, and from lesson 2 on the quiz brings back questions from earlier lessons, because recalling is what makes it stay.</p>
+  <ol class="cards wide">
+    <li class="card" data-quiz-id="lesson-1">
+      <h3><a href="lessons/0001-a-chat-turn.html">1. A chat turn, end to end</a></h3>
+      <p>Say exactly what is sent and what comes back on any turn: the whole conversation out, and blocks, a stop reason and a bill back.</p>
+      <p class="meta">The request and the reply <span class="done-badge"></span></p>
+    </li>
+    <li class="card" data-quiz-id="lesson-2">
+      <h3><a href="lessons/0002-why-retrieval.html">2. Why a chatbot needs retrieval</a></h3>
+      <p>Decide whether a job needs retrieval, and what to try first. Sometimes the whole help centre fits in the prompt.</p>
+      <p class="meta">When, and when not <span class="done-badge"></span></p>
+    </li>
+    <li class="card" data-quiz-id="lesson-3">
+      <h3><a href="lessons/0003-how-retrieval-works.html">3. How retrieval finds a chunk</a></h3>
+      <p>Predict what a retriever returns, and explain a miss, from the way documents are cut and compared.</p>
+      <p class="meta">Chunks, embeddings, scores <span class="done-badge"></span></p>
+    </li>
+    <li class="card" data-quiz-id="lesson-4">
+      <h3><a href="lessons/0004-answering-from-sources.html">4. Answering from sources</a></h3>
+      <p>Tell a grounded answer from an ungrounded one by reading its citations, and know what they leave unproved.</p>
+      <p class="meta">Citations, and saying <q>I don't know</q> <span class="done-badge"></span></p>
+    </li>
+    <li class="card" data-quiz-id="lesson-5">
+      <h3><a href="lessons/0005-direct-and-check.html">5. Direct the build, then check it</a></h3>
+      <p>Write tickets an agent can build from, and sort every failure into retrieval, answer, hand-over or check.</p>
+      <p class="meta">Tickets, golden questions, the second pass <span class="done-badge"></span></p>
+    </li>
+  </ol>
+
+  <h2 id="practice">Then do it</h2>
+  <ul class="cards wide">
+    <li class="card">
+      <h3><a href="assignments.html">Three assignments, one company</a></h3>
+      <p>A support chatbot for an invented maker of espresso machines, whose articles look alike and whose owners often use other words.</p>
+      <p class="meta">Specify 70 minutes · direct 110 · check 110</p>
+    </li>
+    <li class="card">
+      <h3><a href="tutor.html">An AI tutor that asks first</a></h3>
+      <p>One prompt turns an AI assistant into a tutor for any of twelve concepts. It asks you to predict before it explains, and it is told not to do your assignment.</p>
+      <p class="meta">Twenty minutes a concept</p>
+    </li>
+    <li class="card">
+      <h3><a href="reference/looking-ahead.html">Looking ahead</a></h3>
+      <p>What retrieval of chunks finds hard, what a knowledge graph adds, and why you often do not need one.</p>
+      <p class="meta">Reference</p>
+    </li>
+    <li class="card">
+      <h3><a href="reference/cheat-sheet.html">Cheat sheet</a></h3>
+      <p>The kit's commands, the turn record, the questions that sort a failure, the prices, and what to tell Claude Code.</p>
+      <p class="meta">Reference · one page</p>
+    </li>
+    <li class="card">
+      <h3><a href="reference/glossary.html">Glossary</a></h3>
+      <p>Fifty-one terms, each with one meaning and the other names that sources use for it.</p>
+      <p class="meta">Reference</p>
+    </li>
+    <li class="card">
+      <h3><a href="resources.html">Resources</a></h3>
+      <p>The documentation, papers and essays behind the module, each with how far to trust it.</p>
+      <p class="meta">Annotated list</p>
+    </li>
+  </ul>
+
+  <div class="callout ds">
+    <p class="callout-title">If Claude Code writes all the code, what is left for you?</p>
+    <p>Three things that it cannot do for you. You decide what a right answer is: which questions count, which words in the help centre prove each one, and what the chatbot must refuse. You read each pull request against criteria that you wrote before the code existed. And you place each failure, because an agent that is told only <q>this answer is wrong</q> has to guess which part to change.</p>
+  </div>
+
+  <p class="meta">The companies, people and questions in this module's examples are invented. Sources were read on 27 December 2026.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a class="next" href="lessons/0001-a-chat-turn.html"><span>Start</span>Lesson 1: A chat turn, end to end</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

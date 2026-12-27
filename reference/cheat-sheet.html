@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat sheet · A first RAG chatbot</title>
+<meta name="description" content="The kit's commands, the parts of a request and a reply, the turn record, the questions that sort a failure, the model's prices and what to tell Claude Code, on one page.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../reference/looking-ahead.html">Looking ahead</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html" aria-current="page">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose wide">
+  <p class="eyebrow">Reference · the kit and Anthropic's pages, checked on 27 December 2026</p>
+  <h1>Cheat sheet</h1>
+  <p class="lede">The kit's commands, the parts of a chat turn, how to sort a failure, and what to type to Claude Code. Words in the <a href="glossary.html">glossary</a> mean the same here.</p>
+
+  <h2 id="kit">The kit</h2>
+  <div class="sheet wide">
+    <section class="sheet-card who" aria-labelledby="cs-commands">
+      <h3 id="cs-commands">Commands</h3>
+<pre><code># once: the packages, then the kit's own tests
+uv sync
+uv run pytest tests/test_kit.py
+
+# one question with no documents (cost)
+uv run python scripts/one_turn.py "your question"
+
+# the tests of one ticket, and what GitHub runs
+uv run pytest tests/test_ticket1_chat.py
+uv run python tools/check.py tests
+
+# after ticket 1: the chat page (cost)
+uv run python app.py
+
+# after ticket 2: index, search, golden questions
+uv run python scripts/build_index.py
+uv run python scripts/ask.py "your question"
+uv run python scripts/ask.py --keyword "..."
+uv run python scripts/golden.py --retrieval-only
+
+# after ticket 3: the full golden run (cost)
+uv run python scripts/golden.py
+
+# the hand-in check: a1, a2 or a3
+uv run python tools/check.py a1</code></pre>
+      <p>Run them from the top folder. On Windows, type them in Git Bash. The commands with no cost ran to the end on Windows 11. The three marked (cost) call the model. Of those, the golden run has run to the end with a key, on the finished chatbot, and the other two ran only as far as the missing key. None was tried on a Mac.</p>
+      <p>Build the index again whenever the code that cuts or searches changes, then start the chat page again: it loads the index once.</p>
+    </section>
+
+    <section class="sheet-card who" aria-labelledby="cs-money">
+      <h3 id="cs-money">What costs money</h3>
+      <ul>
+        <li><strong><code>scripts/one_turn.py</code>:</strong> under a tenth of a cent.</li>
+        <li><strong><code>app.py</code>:</strong> under a tenth of a cent for each question.</li>
+        <li><strong><code>scripts/golden.py</code>:</strong> about two cents. With <code>--retrieval-only</code> it is free.</li>
+        <li><strong>Everything else in the list:</strong> nothing. The tests never call the model.</li>
+      </ul>
+      <p>The whole week should cost well under one dollar. These are estimates. The real figure of every turn of the chatbot is in <code>runs/turns.jsonl</code>, and <code>one_turn.py</code> prints its own.</p>
+    </section>
+  </div>
+
+  <h2 id="turn">A turn</h2>
+  <div class="sheet wide">
+    <section class="sheet-card help" aria-labelledby="cs-request">
+      <h3 id="cs-request">The request</h3>
+<pre><code>client.messages.create(
+  model=MODEL,
+  max_tokens=MAX_TOKENS,
+  output_config={
+    "effort": EFFORT},
+  system=SYSTEM_PROMPT,
+  messages=[
+    *earlier_turns(history),
+    {"role": "user",
+     "content": [
+       *found,
+       {"type": "text",
+        "text": question},
+     ]},
+  ],
+)</code></pre>
+      <p>The three settings are in <code>supportbot/config.py</code>: <code>MODEL</code> is <code>claude-haiku-5-5</code>, <code>MAX_TOKENS</code> is 2048 and <code>EFFORT</code> is <code>low</code>.</p>
+      <p><code>found</code> holds the passages. Each is a block of this form:</p>
+<pre><code>{"type": "search_result",
+ "source": "HC-201#2",
+ "title": "...",
+ "content": [
+   {"type": "text",
+    "text": "..."}],
+ "citations": {
+   "enabled": True}}</code></pre>
+      <p>The model remembers nothing, so every request carries the whole conversation. Never send <code>temperature</code>, <code>top_p</code> or <code>top_k</code>, and never end with a message that starts the answer: the API refuses both. <a href="../lessons/0001-a-chat-turn.html#request">Lesson 1</a>, <a href="../lessons/0004-answering-from-sources.html#search-results">lesson 4</a>.</p>
+    </section>
+
+    <section class="sheet-card help" aria-labelledby="cs-reply">
+      <h3 id="cs-reply">Reading the reply</h3>
+      <ul>
+        <li><strong>Content blocks, by type.</strong> Join the blocks of the type <code>text</code>. The first block is often the model's thinking, so <code>content[0].text</code> fails.</li>
+        <li><strong>Citations.</strong> A text block that draws on a passage normally carries them: the source, the title and the cited words.</li>
+        <li><strong>Stop reason <code>end_turn</code>:</strong> the model finished. Show the answer.</li>
+        <li><strong><code>max_tokens</code>:</strong> the answer was cut short. Show it, and say so.</li>
+        <li><strong><code>refusal</code>:</strong> the model declined. Drop what there is and hand over.</li>
+        <li><strong>Usage.</strong> Tokens in and tokens out. Thinking counts as tokens out.</li>
+      </ul>
+    </section>
+
+    <section class="sheet-card fit" aria-labelledby="cs-cost">
+      <h3 id="cs-cost">Cost</h3>
+      <p class="template">turn = input × <span class="slot">0.10</span> / 10<sup>6</sup> + output × <span class="slot">0.50</span> / 10<sup>6</sup> dollars</p>
+      <p>Those are the prices of Claude Haiku 5.5 for a <a href="glossary.html#prompt">prompt</a> of up to 100,000 tokens. Over that line it is 0.50 and 2.50, for every token of the request. Read on 27 December 2026 on <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic's price page</a>. <a href="../lessons/0001-a-chat-turn.html#cost">Lesson 1</a>.</p>
+    </section>
+
+    <section class="sheet-card fit" aria-labelledby="cs-streaming">
+      <h3 id="cs-streaming">If you stream the reply</h3>
+      <p>The words arrive while the model writes them, and the stop reason only at the end, so the page may show half an answer before your code knows that it was cut short or declined. With <code>client.messages.stream(...)</code>, show <code>stream.text_stream</code> and read the stop reason and the usage from <code>stream.get_final_message()</code>. Source: <a href="https://platform.claude.com/docs/en/build-with-claude/streaming">Streaming messages</a>. The kit does not stream.</p>
+    </section>
+  </div>
+
+  <h2 id="sources">Finding and citing</h2>
+  <div class="sheet wide">
+    <section class="sheet-card goal" aria-labelledby="cs-search">
+      <h3 id="cs-search">Which search finds what</h3>
+      <ul>
+        <li><strong>By meaning:</strong> a customer's own words, where the article uses others.</li>
+        <li><strong>By keyword:</strong> codes, part numbers and names, when both sides write them the same way.</li>
+      </ul>
+      <p>On the kit's own 17 questions that have evidence, with 8 passages each, search by meaning found 13 and keyword search 10. Neither is better everywhere. <a href="../lessons/0003-how-retrieval-works.html#keyword-or-meaning">Lesson 3</a>, <a href="../lessons/0005-direct-and-check.html#limits">lesson 5</a>.</p>
+    </section>
+
+    <section class="sheet-card goal" aria-labelledby="cs-citations">
+      <h3 id="cs-citations">What a citation proves</h3>
+      <p>That the cited words were in a passage that was sent to the model. Two checks are left to you:</p>
+      <ul>
+        <li>Does the passage say what the sentence says?</li>
+        <li>Is anything missing from the answer?</li>
+      </ul>
+      <p><a href="../lessons/0004-answering-from-sources.html#proves">Lesson 4</a>.</p>
+    </section>
+
+    <section class="sheet-card goal" aria-labelledby="cs-record">
+      <h3 id="cs-record">The turn record</h3>
+      <p>One line for each turn, in <code>runs/turns.jsonl</code>:</p>
+      <ul>
+        <li><strong><code>time</code>, <code>question</code>, <code>model</code>:</strong> when, what was asked, and of which model.</li>
+        <li><strong><code>passages</code>:</strong> the id and score of each passage that was sent.</li>
+        <li><strong><code>answer</code>, <code>citations</code>:</strong> the words, and for each citation its source, title and cited text.</li>
+        <li><strong><code>grounded</code>:</strong> at least one citation came back.</li>
+        <li><strong><code>handed_over</code>:</strong> the answer gives the support address.</li>
+        <li><strong><code>stop_reason</code>, <code>usage</code>, <code>cost_usd</code>:</strong> why it stopped, the tokens, the dollars.</li>
+      </ul>
+    </section>
+  </div>
+
+  <h2 id="check">Checking</h2>
+  <div class="sheet wide">
+    <section class="sheet-card agent" aria-labelledby="cs-sort">
+      <h3 id="cs-sort">Sort a failure: ask in this order</h3>
+      <ol>
+        <li><strong>Was some of the evidence missing from the passages?</strong> <code>retrieval</code>: a retrieval failure.</li>
+        <li><strong>Was it there, and the answer did not use it, got it wrong or did not cite it?</strong> <code>answer</code>: an answer failure.</li>
+        <li><strong>Should it have handed over, and it answered?</strong> <code>hand-over</code>: a missed hand-over.</li>
+        <li><strong>Is the answer right, and the check wrong?</strong> <code>check</code>: a wrong check. In assignment 3, write down what would mend it and leave the golden question as it is.</li>
+      </ol>
+      <p>Stop at the first yes, and write its short word under Kind in <code>docs/findings.md</code>. <a href="../lessons/0005-direct-and-check.html#golden-run">Lesson 5</a>.</p>
+    </section>
+
+    <section class="sheet-card agent" aria-labelledby="cs-golden">
+      <h3 id="cs-golden">What the golden run reports</h3>
+      <ul>
+        <li><strong>found:</strong> the evidence is among the passages.</li>
+        <li><strong>cited:</strong> the answer cites the article that holds it, or both when it needs two.</li>
+        <li><strong>said:</strong> the answer contains what it must, and nothing that it must not.</li>
+        <li><strong>refused:</strong> it hands over when it should, citing nothing, and only then.</li>
+      </ul>
+      <p>To read one question of a run, here <code>g02</code>:</p>
+<pre><code>grep '"id": "g02"' runs/&lt;your run file&gt; |
+  uv run python -X utf8 -m json.tool --no-ensure-ascii</code></pre>
+    </section>
+  </div>
+
+  <h2 id="claude-code">Telling Claude Code</h2>
+  <div class="sheet wide">
+    <section class="sheet-card help" aria-labelledby="cs-ticket">
+      <h3 id="cs-ticket">Hand over a ticket, send it back</h3>
+      <p>In a new session for each issue:</p>
+      <p class="template">Work on issue #<span class="slot">number</span>. Follow CLAUDE.md.</p>
+      <p>After you have said in a comment on the pull request what is missing and how you saw it:</p>
+      <p class="template">Address the review on pull request #<span class="slot">number</span>. Follow CLAUDE.md.</p>
+    </section>
+
+    <section class="sheet-card help" aria-labelledby="cs-drift">
+      <h3 id="cs-drift">What an agent may remember wrongly</h3>
+      <ul>
+        <li><strong><code>content[0].text</code>:</strong> ask for the text blocks, by type.</li>
+        <li><strong><code>temperature</code>:</strong> the API answers with an error. Ask for <code>output_config</code> with an effort.</li>
+        <li><strong>Article ids that the model writes:</strong> it can make them up. Ask for the citations of the API.</li>
+        <li><strong>A model name in the code:</strong> ask for <code>MODEL</code> from <code>supportbot/config.py</code>.</li>
+        <li><strong><code>ChatInterface(type=...)</code>:</strong> Gradio 6 has no such argument.</li>
+        <li><strong><code>share=True</code>:</strong> never. It puts your page, and your API credit, on a public address.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <caption>Skills: recommended where they fit, needed for nothing that is marked</caption>
+      <thead><tr><th scope="col">Type</th><th scope="col">What it does</th><th scope="col">What it does not do</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>/mattpocock-skills:grill-me I am about to write docs/spec.md. One round, at most six questions. Write no file.</code></th><td>Questions you before you write the specification, and suggests an answer to each question</td><td>It writes nothing for you. Disagree with at least one of its answers</td></tr>
+        <tr><th scope="row"><code>/mattpocock-skills:code-review main. The specification is issue #&lt;number&gt;.</code></th><td>Reads the branch of a pull request and reports under two headings. Once, on ticket 3. About half an hour in the one run on record, on another project</td><td>It posts nothing and settles nothing: each point is a lead until you have checked it</td></tr>
+        <tr><th scope="row"><code>/mattpocock-skills:diagnosing-bugs Work on issue #&lt;number&gt;. Follow CLAUDE.md.</code></th><td>For a retrieval failure: shows it with one command before guessing at a cause</td><td>Not for the other kinds: a loop over paid runs costs money</td></tr>
+        <tr><th scope="row"><code>tdd</code> and <code>pr</code></th><td>May start by themselves, to build and to write the description</td><td>They do not check the result against the issue. You do</td></tr>
+        <tr><th scope="row"><code>/tutor</code></th><td>Teaches a concept by asking you questions</td><td>It is told not to do your assignment</td></tr>
+        <tr><th scope="row"><code>/drift-check</code></th><td>Looks through a branch for code that agents write from out-of-date memory</td><td>It does not compare the change with your issue</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="meta">The commands and their costs are the kit's, as of 27 December 2026. The request is the finished chatbot's. Quillon Espresso, whose article ids appear here, is invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="../tutor.html"><span>Practice</span>The AI tutor</a>
+    <a class="next" href="glossary.html"><span>Reference</span>Glossary</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+blink-8M, a static embedding model for English, made by Minish.
+
+From:      https://huggingface.co/minishlab/blink-8M
+Revision:  ba7762055430a762ddaa820f27ce1595a8832783
+Licence:   MIT, as stated on that page
+Copied on: 27 December 2026, unchanged
+
+The page describes how the model was made and how well it does. To fetch these files again:
+
+    uvx hf download minishlab/blink-8M config.json model.safetensors modules.json tokenizer.json --local-dir models/blink-8M

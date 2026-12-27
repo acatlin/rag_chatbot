@@ -1,0 +1,45 @@
+name: Ticket
+description: One of the three pieces of the support assistant, for Claude Code to build.
+title: "Ticket N: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write this for someone who was not in the conversation: a teammate, or a coding agent. They should be able to build it, and to know when they have finished, from this issue alone. Put the ticket's number in the title, in place of N.
+  - type: textarea
+    id: need
+    attributes:
+      label: The need
+      description: Who is it for, what are they trying to get done, and what can they not do today? Say what is needed, not how to build it.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: At least three. Each one can be checked by running something or by reading one answer. Your decisions go here.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this ticket leaves alone, so that nobody (human or agent) builds it by accident. The other two tickets belong here.
+    validations:
+      required: true
+  - type: dropdown
+    id: tests
+    attributes:
+      label: The tests that must pass
+      description: They are in the kit already, and they fail until this ticket is built.
+      options:
+        - tests/test_ticket1_chat.py
+        - tests/test_ticket2_retrieval.py
+        - tests/test_ticket3_grounded.py
+    validations:
+      required: true

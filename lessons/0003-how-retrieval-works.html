@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3: How retrieval finds a chunk · A first RAG chatbot</title>
+<meta name="description" content="Chunks, embeddings, similarity and top k; keyword search beside search by meaning, measured on the same questions; what a score is not; and why the wrong product's chunk comes back.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../reference/looking-ahead.html">Looking ahead</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li></li><li></li><li aria-current="step"></li><li></li><li></li>
+  </ol>
+  <p class="eyebrow">Lesson 3 of 5 · about 12 minutes</p>
+  <h1>How retrieval finds a chunk</h1>
+  <p class="lede">A chatbot that answers from documents can use only the <a href="../reference/glossary.html#passage">passages</a> its <a href="../reference/glossary.html#retriever">retriever</a> hands it. If the right one is missing, no prompt will bring it back.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Predict what a retriever returns and explain a miss.</p>
+  </div>
+
+  <h2 id="chunks">The cut decides what can be found</h2>
+  <p>Saltmere Ferries, an invented company, has a <a href="../reference/glossary.html#help-centre">help centre</a> of twelve short <a href="../reference/glossary.html#article">articles</a>. The one on check-in says when the gate closes, then: <q>Anyone who arrives after that is moved to the next sailing with free space, for a charge of 5 pounds.</q></p>
+  <div class="table-wrap">
+    <table>
+      <caption><q>Can I still travel if the gate has closed?</q>, asked of the same twelve articles, cut in two ways</caption>
+      <thead><tr><th scope="col">One chunk for each</th><th scope="col">Chunks</th><th scope="col">What came first</th><th scope="col">Where the answer came</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Article</th><td>12</td><td>The whole article on check-in</td><td>1st</td></tr>
+        <tr><th scope="row">Sentence</th><td>57</td><td><q>The gate closes 5 minutes before the ferry leaves, and it does not open again.</q></td><td>43rd</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The pieces are <a href="../reference/glossary.html#chunk">chunks</a>. Alone, the sentence with the answer never mentions the gate, and the one that came first reads like a no.</p>
+  <p>Cut too small, and a chunk loses what it is about. Cut too large, and you send more text and cite a whole page. A rule for your <a href="../reference/glossary.html#ticket">ticket</a>: a chunk should make sense <q><a href="https://www.pinecone.io/learn/chunking-strategies/">without the surrounding context to a human</a></q>.</p>
+
+  <h2 id="embeddings">An embedding gives a text a place</h2>
+  <p>The article on pets says dogs, never puppy. A question about a puppy still finds it.</p>
+  <figure>
+    <svg class="diagram" viewBox="0 0 620 300" role="img" aria-label="Three steps. At index time the article Pets is cut into a chunk, SF-05#1, and the embedding model turns the chunk into 256 numbers. At question time the same model turns the question, Is my puppy allowed to come along with us, into 256 numbers. The retriever compares the question with every chunk and hands back passages, best first: Pets 0.272, Cancellations 0.150, Fares 0.131.">
+      <defs>
+        <marker id="l3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <text class="t-accent" x="1" y="14">Index time: once for every chunk</text>
+      <rect class="box" x="1" y="24" width="140" height="66" rx="6"/>
+      <text class="t-strong" x="13" y="45">Article: Pets</text>
+      <text class="t-small" x="13" y="63">Dogs travel free and</text>
+      <text class="t-small" x="13" y="79">stay on a lead ...</text>
+      <path class="line" d="M143 57H196" marker-end="url(#l3-arrow)"/>
+      <text class="t-small" x="169" y="49" text-anchor="middle">cut</text>
+      <rect class="box" x="199" y="24" width="140" height="66" rx="6"/>
+      <text class="t-strong" x="211" y="45">Chunk SF-05#1</text>
+      <text class="t-small" x="211" y="63">its title, heading</text>
+      <text class="t-small" x="211" y="79">and text</text>
+      <path class="line" d="M341 57H416" marker-end="url(#l3-arrow)"/>
+      <text class="t-small" x="378" y="49" text-anchor="middle">embed</text>
+      <rect class="box" x="419" y="24" width="176" height="66" rx="6"/>
+      <text class="t-strong" x="431" y="45">Its embedding</text>
+      <text class="t-small" x="431" y="63">0.075, -0.010, 0.178, ...</text>
+      <text class="t-small" x="431" y="79">256 numbers</text>
+      <text class="t-accent" x="1" y="122">Question time: on every turn</text>
+      <rect class="box" x="1" y="132" width="338" height="66" rx="6"/>
+      <text class="t-strong" x="13" y="153">Question</text>
+      <text class="t-small" x="13" y="172">Is my puppy allowed to come along with us?</text>
+      <path class="line" d="M341 165H416" marker-end="url(#l3-arrow)"/>
+      <text class="t-small" x="378" y="157" text-anchor="middle">embed,</text>
+      <text class="t-small" x="378" y="181" text-anchor="middle">same model</text>
+      <rect class="box" x="419" y="132" width="176" height="66" rx="6"/>
+      <text class="t-strong" x="431" y="153">Its embedding</text>
+      <text class="t-small" x="431" y="171">0.046, -0.062, 0.113, ...</text>
+      <text class="t-small" x="431" y="187">256 numbers</text>
+      <path class="line" d="M597 57H610V228" marker-end="url(#l3-arrow)"/>
+      <path class="line" d="M507 200V228" marker-end="url(#l3-arrow)"/>
+      <rect class="box-accent" x="341" y="231" width="278" height="62" rx="6"/>
+      <text class="t-strong" x="353" y="254">Retriever</text>
+      <text class="t-small" x="353" y="273">compares the question with every chunk</text>
+      <path class="line" d="M339 262H300" marker-end="url(#l3-arrow)"/>
+      <rect class="box" x="1" y="231" width="296" height="62" rx="6"/>
+      <text class="t-strong" x="13" y="254">Passages with scores, best first</text>
+      <text class="t-small" x="13" y="273">Pets 0.272, Cancellations ... 0.150, Fares 0.131</text>
+    </svg>
+    <figcaption>Three steps, three words: an article is cut into chunks, each chunk gets an embedding, and the retriever hands back passages. The finished chatbot cuts at headings, and Pets has none, so it makes one chunk. The numbers come from the run on this page; the drawing is ours.</figcaption>
+  </figure>
+  <p>An <a href="../reference/glossary.html#embedding-model">embedding model</a> turns any text into a list of numbers, here 256: its <a href="../reference/glossary.html#embedding">embedding</a>. Think of <q><a href="https://simonwillison.net/2023/Oct/23/embeddings/">co-ordinates in a very weird multi-dimensional space</a></q>, where texts about the same thing lie close together. How close is their <a href="../reference/glossary.html#similarity">similarity</a>: the dot product of the two lists, each scaled to length 1, so at most 1. The retriever scores every chunk and hands back the <var>k</var> highest, the <a href="../reference/glossary.html#top-k">top k</a>. From your kit's <code>supportbot/retrieval.py</code>:</p>
+<pre><code>class Passage:
+    ...
+    title: str  # the article's title and the section's heading
+    text: str
+    score: float = 0.0  # higher is closer; what the number means depends on the retriever
+...
+class Retriever(Protocol):
+    def retrieve(self, question: str, k: int) -&gt; list[Passage]: ...  # at most k, best first</code></pre>
+  <p>The last comment promises the best <var>k</var>, not good ones: ask about the capital of France, and search by meaning still hands back <var>k</var>. The kit starts with eight.</p>
+  <p>The kit's model, <a href="https://huggingface.co/minishlab/blink-8M">blink-8M</a>, is 31 MB and runs free on your laptop. It is simple: its <q><a href="https://github.com/MinishLab/model2vec">encoding is a token lookup and a sum</a></q>, and a sum has no order.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>How alike the kit's model finds two sentences. 1 is the most it can give</caption>
+      <thead><tr><th scope="col">One sentence</th><th scope="col">The other</th><th scope="col">Similarity</th></tr></thead>
+      <tbody>
+        <tr><td>The ferry leaves after the gate closes.</td><td>The gate closes after the ferry leaves.</td><td>1.000</td></tr>
+        <tr><td>Dogs may go in the cafe.</td><td>Dogs may not go in the cafe.</td><td>0.972</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each pair disagrees, and the model barely notices. So search finds the text, and the chat model must read it.</p>
+
+  <h2 id="keyword-or-meaning">The same question, two retrievers</h2>
+  <p>Comparing embeddings is <a href="../reference/glossary.html#search-by-meaning">search by meaning</a>. The older way is <a href="../reference/glossary.html#keyword-search">keyword search</a>: a chunk scores for each word it shares with the question, small words such as <q>is</q> and <q>to</q> left out, and <a href="https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables">a rare word counts for more</a>.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>The first three passages from each retriever, by article, with their scores. The right one is in bold</caption>
+      <thead><tr><th scope="col">Question</th><th scope="col">Search by meaning</th><th scope="col">Keyword search</th></tr></thead>
+      <tbody>
+        <tr><td>In the article's words: <q>How many minutes before departure do drivers check in?</q></td><td><strong>Check-in 0.662</strong><br>Refunds 0.498<br>Foot passengers 0.478</td><td><strong>Check-in 8.079</strong><br>Vehicles 3.136<br>Foot passengers 3.058</td></tr>
+        <tr><td>In a traveller's words: <q>Is my puppy allowed to come along with us?</q></td><td><strong>Pets 0.272</strong><br>Cancellations because of the weather 0.150<br>Fares 0.131</td><td>Accessibility 2.254<br>(nothing else)</td></tr>
+        <tr><td>A miss: <q>I'm bringing my cycling club, about fifteen of us. Is it cheaper for a crowd?</q></td><td>Bicycles 0.286<br>Fares 0.262<br>Sailing times 0.235</td><td>Accessibility 2.254<br>(nothing else)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>On the four questions in the articles' own words, both put the right article first. Where no words are shared, keyword search is lost: all it recognised in the last two questions was <q>us</q>. Of four questions in travellers' words, search by meaning put the right article first for three. Keyword search had none in its first three.</p>
+  <p>To explain the miss, change one thing and ask again. The right article, Group bookings, came seventh. Without <q>cycling</q> it is sixth. With the article's own word, <q>group</q>, in place of <q>club</q>, it is third. Eight passages would include it, behind six you also pay for.</p>
+  <p>Neither wins everywhere: embeddings <q><a href="https://www.anthropic.com/research/contextual-retrieval">can miss crucial exact matches</a></q>. In our run on your kit's help centre, an error code's answer was 63rd by meaning, 7th by keyword.</p>
+
+  <h2 id="index">The index is a folder you can open</h2>
+  <p>Cutting and embedding happen once, at <a href="../reference/glossary.html#index-time">index time</a>, and make the <a href="../reference/glossary.html#index">index</a>. For Saltmere, <code>build_index.py</code> printed:</p>
+<pre><code>12 articles, cut into 12 chunks
+256 numbers for each chunk, from blink-8M
+...
+Saved in the folder index:
+  chunks.jsonl      5.1 KB
+  meta.json         0.1 KB
+  vectors.npy      12.1 KB</code></pre>
+  <p>A chunk is what the index stores. Here is one line of <code>chunks.jsonl</code>:</p>
+<pre><code>{"id": "SF-05#1", "article_id": "SF-05", "article_title": "Pets", "heading": "Introduction", "text": "Dogs travel free and stay on a lead at all times. ..."}</code></pre>
+  <p>A passage is a chunk handed back for one question, with a score. When a question fails, look in this file for the words that answer it. If no chunk holds them, no search will find them.</p>
+
+  <h2 id="scores">A score ranks, and does not judge</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>Two questions to search by meaning, and the passage that came first</caption>
+      <thead><tr><th scope="col">Question</th><th scope="col">Came first</th><th scope="col">Score</th><th scope="col">Holds the answer?</th></tr></thead>
+      <tbody>
+        <tr><td><q>There's a storm coming tonight. Will the boats still run?</q></td><td>Cancellations because of the weather</td><td>0.214</td><td>Yes</td></tr>
+        <tr><td><q>Where can I park in Holm for the day?</q></td><td>Sailing times</td><td>0.422</td><td>No, and no article does</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The wrong passage scored almost twice as high. A score ranks chunks for one question. It is not the probability that the answer is there, and does not compare across questions or retrievers.</p>
+  <p>So a <a href="../reference/glossary.html#threshold">threshold</a>, a score below which passages are thrown away, is a blunt tool. At 0.3 it drops the right passages for the storm and the puppy and keeps the car park's wrong one. Noticing that the answer is missing is the chat model's job: <a href="0004-answering-from-sources.html">lesson 4</a>.</p>
+
+  <h2 id="wrong-twin">The wrong twin</h2>
+  <p>Ask the chunks cut at every sentence <q>How long does the crossing to Varra take?</q> and first comes <q>The crossing takes 50 minutes.</q> True, and about Holm, the other island. Varra's 85 minutes came second.</p>
+  <p>This is a wrong twin: a chunk about the right thing for the wrong product. Fear it most: the answer can be fluent, cited and wrong. The remedy is in what a chunk carries. Here each carried its article's title, and <q>Sailing times</q> names no island.</p>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>This is k-nearest neighbours: each chunk is a row, its embedding the features, the question a new point. The analogy breaks at the end: there the neighbours vote and an odd one is outvoted, while here all are read and the odd one may be quoted.</p>
+  </div>
+
+  <div class="reveal" id="l3-predict" data-min-chars="100">
+    <p class="reveal-title">Your turn: predict, then say what goes wrong</p>
+    <p>A passenger asks Saltmere: <q>Can I charge my electric car on board?</q> The article on vehicles never mentions charging. Bicycles says: <q>Electric bicycles are welcome with the battery fitted, but it cannot be charged on board.</q></p>
+    <p>Write which article each retriever puts first and why, and what the chatbot may and should say.</p>
+    <label for="l3-answer">Your prediction, and why</label>
+    <textarea id="l3-answer" rows="8"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few lines. Writing it first is what makes the worked answer stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <div class="table-wrap">
+        <table>
+          <caption>The first three from each retriever, and the words that keyword search matched</caption>
+          <thead><tr><th scope="col">Search by meaning</th><th scope="col">Keyword search</th></tr></thead>
+          <tbody>
+            <tr><td>Bicycles 0.361</td><td>Bicycles 4.770: electric, board</td></tr>
+            <tr><td>Luggage 0.320</td><td>Vehicles 2.115: car</td></tr>
+            <tr><td>Vehicles 0.270</td><td>Accessibility 1.721: charge, from <q>free of charge</q></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Both put a wrong twin first: charging, but of a bicycle. The chatbot may say no and cite it. It should say it does not know. No setting mends this without breaking something else: a threshold high enough to drop it also drops the right passages for the puppy and the storm, and a larger <var>k</var> cannot find what no article says.</p>
+      <p>Check yours: did you name the words that lifted Bicycles, and see that no article holds the answer?</p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 6 minutes</p>
+    <p><a href="https://simonwillison.net/2023/Oct/23/embeddings/">Embeddings: What they are and why they matter</a>, by Simon Willison: from <q>What are embeddings?</q> to the end of the part on Word2Vec. The clearest picture of a text as a place, by an independent developer who shows his working. The idea has not aged; the model names have.</p>
+    <p>Before you write your second ticket: <a href="https://www.pinecone.io/learn/chunking-strategies/">Chunking Strategies for LLM Applications</a> (13 minutes), which is practical on where to cut. Its publisher sells a vector database. You need none for <q><a href="https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html">up to about 1 million entries</a></q>.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>Ask the <a href="../tutor.html">AI tutor</a> to work through chunks, embeddings and similarity, or keyword search against search by meaning with you. The terms on this page are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Six questions; the last two come back from earlier lessons.</p>
+    <script type="application/json">
+{
+  "id": "lesson-3",
+  "questions": [
+    {
+      "id": "l3-q1",
+      "prompt": "Articles are cut at every sentence, and k is 3. A passenger asks: “I cancelled three hours before my ferry. How much do I get back?” The top chunk reads: “You can cancel a ticket up to 24 hours before departure and receive the full fare back.” The right one, “Between 24 hours and check-in we return half.”, is seventh. What do you change?",
+      "options": ["Hand back fewer passages instead", "Cut by section, not sentence", "Raise the threshold for scores", "Reword the system prompt again"],
+      "answer": 1,
+      "why": "The cut parted a rule from its exception, so the model would read only that the full fare comes back. Uncut, the same article came top with both sentences in it. Fewer passages or a threshold only take more away, and no prompt can use a sentence that never arrived."
+    },
+    {
+      "id": "l3-q2",
+      "prompt": "Saltmere starts to print a code, such as N-417, on every notice. Passengers paste the code, and search by meaning ranks the right chunk low. What do you try?",
+      "options": ["Set a higher score threshold", "Cut every chunk in half", "Search by keyword as well", "Ask for a smaller k"],
+      "answer": 2,
+      "why": "A code carries almost no meaning, so its embedding says little about it. Keyword search compares whole words, so a code typed as it was printed matches exactly, which is why it does well on codes, names and part numbers."
+    },
+    {
+      "id": "l3-q3",
+      "prompt": "The top passage scores 0.42 for one question and 0.21 for another. What may you conclude?",
+      "options": ["Neither score proves an answer", "The higher one is right", "The lower one found nothing", "Both passages hold the answer"],
+      "answer": 0,
+      "why": "A score ranks the chunks for one question. On this page 0.422 belonged to a passage without the answer and 0.214 to the right passage. Only reading the passage tells you."
+    },
+    {
+      "id": "l3-q4",
+      "prompt": "Articles are cut at every sentence. A passenger asks: “What does a ten-trip card for Varra cost?” The top chunk reads: “A ten-trip card for Holm costs 70 pounds and is valid for one year.” No article has one for Varra. Which risk do you plan for?",
+      "options": ["A score that blocks it", "An empty list of passages", "A crash before any answer", "A cited answer, wrong island"],
+      "answer": 3,
+      "why": "This is a wrong twin: the right thing for the wrong island. It came top with a score of 0.566, and it can be cited, so nothing looks broken. Search by meaning always hands back k passages, so the list is never empty."
+    },
+    {
+      "id": "l3-q5",
+      "prompt": "From lesson 1. A passenger asks “And on Sundays?”, and the model has no idea what is meant. What did the app forget to send?",
+      "options": ["The previous token count", "The conversation so far", "The key, once more", "The last stop reason"],
+      "answer": 1,
+      "why": "The model keeps nothing between requests. Every request has to carry the whole conversation, or a follow-up has nothing to follow."
+    },
+    {
+      "id": "l3-q6",
+      "prompt": "From lesson 2. Saltmere has twelve short articles. What do you try first?",
+      "options": ["A vector database for the articles", "An index cut at every sentence", "All twelve articles in the prompt", "A model trained on the articles"],
+      "answer": 2,
+      "why": "Twelve short articles fit in the prompt with room to spare, so there is nothing to search for. This page searches them only so that you can check every result by eye. Retrieval earns its place when the documents are too many, or too dear to send on every turn."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: what does a cut at every sentence lose, when does keyword search do better than search by meaning, and what does a score not tell you?</p>
+  </section>
+
+  <p class="meta">Sources read and scores run on 27 December 2026, with our finished kit: Python 3.12.12, model2vec 0.13.0, NumPy 2.5.5, blink-8M. Saltmere Ferries and its passengers are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0002-why-retrieval.html"><span>Lesson 2</span>Why a chatbot needs retrieval</a>
+    <a class="next" href="0004-answering-from-sources.html"><span>Lesson 4</span>Answering from sources</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

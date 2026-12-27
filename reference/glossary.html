@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · A first RAG chatbot</title>
+<meta name="description" content="Fifty-one terms for building and checking a chatbot that answers from documents, each with one meaning and the lesson that teaches it.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../reference/looking-ahead.html">Looking ahead</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html" aria-current="page">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Reference</p>
+  <h1>Glossary</h1>
+  <p class="lede">Fifty-one terms, each with one meaning. The lessons, the assignments, the kit and the tutor use them this way, so that a word never shifts under you. Where other writers use another name for the same thing, it is given too. Two terms of later modules, knowledge graph and trace, are explained on the page <a href="looking-ahead.html">Looking ahead</a>.</p>
+
+  <h2 id="turns">A chat turn</h2>
+  <dl class="glossary">
+    <dt id="chat-turn">Chat turn</dt>
+    <dd>One question from a person and the reply to it. For the app it is one request, which carries the whole conversation so far, and one reply. <span class="see">Lesson <a href="../lessons/0001-a-chat-turn.html#resend">1</a>.</span></dd>
+
+    <dt id="message">Message</dt>
+    <dd>One entry in the conversation that the app sends, with a role (<code>user</code> or <code>assistant</code>) and some content. The list grows by two messages with every turn. <span class="see">Lesson <a href="../lessons/0001-a-chat-turn.html#request">1</a>.</span></dd>
+
+    <dt id="system-prompt">System prompt</dt>
+    <dd>Text that travels beside the messages and applies to the whole conversation: the chatbot's job, its limits and its rules. It is sent, and paid for, on every turn. <span class="see">Lesson <a href="../lessons/0001-a-chat-turn.html#request">1</a>.</span></dd>
+
+    <dt id="prompt">Prompt</dt>
+    <dd>Everything that goes in with one request: the system prompt, the messages and any documents inside them. Its length in tokens decides which of the model's two sets of prices the request pays. <span class="see">Lesson <a href="../lessons/0001-a-chat-turn.html#cost">1</a>.</span></dd>
+
+    <dt id="token">Token</dt>
+    <dd>The unit in which a model reads and writes, and in which it is priced; often only part of a word. Count tokens with the API and do not guess, because newer models make more of them from the same text than older ones. <span class="see">Lesson <a href="../lessons/0001-a-chat-turn.html#cost">1</a>.</span></dd>
+
+    <dt id="context-window">Context window</dt>
+    <dd>The most text, counted in tokens, that a model can take into account at once, its own reply included. Fuller is not better: accuracy falls as it fills up. <span class="see">Lesson <a href="../lessons/0002-why-retrieval.html#stops-working">2</a>.</span></dd>
+
+    <dt id="content-block">Content block</dt>
+    <dd>One piece of a message's content, with a type such as <code>text</code> or <code>thinking</code>. A reply is a list of blocks, so read it by type and never by position. <span class="see">Lesson <a href="../lessons/0001-a-chat-turn.html#reply">1</a>.</span></dd>
+
+    <dt id="stop-reason">Stop reason</dt>
+    <dd>Why the model stopped writing: this module meets <code>end_turn</code> (finished), <code>max_tokens</code> (cut off) and <code>refusal</code> (declined). An app must look at it before it uses the reply. <span class="see">Lesson <a href="../lessons/0001-a-chat-turn.html#reply">1</a>.</span></dd>
+
+    <dt id="usage">Usage</dt>
+    <dd>The token counts that come back with every reply: how many went in and how many came out. Multiplied by the model's prices, they give the cost of the turn. <span class="see">Lesson <a href="../lessons/0001-a-chat-turn.html#cost">1</a>.</span></dd>
+  </dl>
+
+  <h2 id="documents">Documents</h2>
+  <dl class="glossary">
+    <dt id="help-centre">Help centre</dt>
+    <dd>The documents that the chatbot may answer from. In this module they are the help pages of an invented company. <span class="see">Sources also say <q>knowledge base</q> or <q>corpus</q>.</span></dd>
+
+    <dt id="article">Article</dt>
+    <dd>One document of the help centre, with an id, a title, the products it is about, the date of its last change, and a text. <span class="see">Sources also say <q>document</q>.</span></dd>
+
+    <dt id="chunk">Chunk</dt>
+    <dd>What an article is cut into, so that each piece can be found on its own. Chunks are what the index stores. <span class="see">Sources also say <q>segment</q>. Lesson <a href="../lessons/0003-how-retrieval-works.html#chunks">3</a>.</span></dd>
+
+    <dt id="passage">Passage</dt>
+    <dd>What a retriever hands back for one question: an id, a title, a text and a score. In this module every passage is a chunk; in the next module some come from a graph. <span class="see">Lesson <a href="../lessons/0003-how-retrieval-works.html#index">3</a>.</span></dd>
+  </dl>
+
+  <h2 id="finding-passages">Finding the right passage</h2>
+  <dl class="glossary">
+    <dt id="embedding">Embedding</dt>
+    <dd>A list of numbers that places a text by its meaning, so that texts about the same thing lie close together. You have met such lists as vectors. <span class="see">Sources also say <q>vector</q>. Lesson <a href="../lessons/0003-how-retrieval-works.html#embeddings">3</a>.</span></dd>
+
+    <dt id="embedding-model">Embedding model</dt>
+    <dd>The model that turns a text into an embedding. The chunks and the questions must go through the same one, or their numbers cannot be compared. <span class="see">Lesson <a href="../lessons/0003-how-retrieval-works.html#embeddings">3</a>.</span></dd>
+
+    <dt id="similarity">Similarity</dt>
+    <dd>How close two embeddings are, as one number. It ranks the chunks against each other, and it is not the probability that any of them answers the question. <span class="see">Lesson <a href="../lessons/0003-how-retrieval-works.html#scores">3</a>.</span></dd>
+
+    <dt id="index">Index</dt>
+    <dd>The chunks and their embeddings, saved so that they can be searched. In this module it is a small folder of three files, two of which you can open and read. <span class="see">Lesson <a href="../lessons/0003-how-retrieval-works.html#index">3</a>.</span></dd>
+
+    <dt id="index-time">Index time</dt>
+    <dd>When the articles are cut, embedded and saved, before anyone asks a question. It has to be run again each time an article changes. <span class="see">Lesson <a href="../lessons/0002-why-retrieval.html#rag">2</a>.</span></dd>
+
+    <dt id="question-time">Question time</dt>
+    <dd>When somebody asks, and the chatbot retrieves, answers and writes its record. All of it happens on every turn. <span class="see">Sources also say <q>query time</q> or <q>runtime</q>. Lesson <a href="../lessons/0002-why-retrieval.html#rag">2</a>.</span></dd>
+
+    <dt id="retriever">Retriever</dt>
+    <dd>The part of the chatbot that takes a question and hands back passages, the best first. It does not write the answer. <span class="see">Lesson <a href="../lessons/0003-how-retrieval-works.html#embeddings">3</a>.</span></dd>
+
+    <dt id="top-k">Top k</dt>
+    <dd>The passages with the highest scores, where <var>k</var> is how many you ask for. A larger <var>k</var> misses less, costs more tokens and brings more that is beside the point. <span class="see">Lesson <a href="../lessons/0003-how-retrieval-works.html#embeddings">3</a>.</span></dd>
+
+    <dt id="keyword-search">Keyword search</dt>
+    <dd>Search that compares the words of the question with the words of the text. It is strong on codes, names and part numbers, and it misses a text that says the same thing in other words. <span class="see">Sources also say <q>lexical search</q>, and <q>BM25</q> for the usual way to score it. Lesson <a href="../lessons/0003-how-retrieval-works.html#keyword-or-meaning">3</a>.</span></dd>
+
+    <dt id="search-by-meaning">Search by meaning</dt>
+    <dd>Search that compares the embedding of the question with the embedding of each chunk. It finds a text that says the same thing in other words, and it can miss an exact code or name. <span class="see">Sources also say <q>semantic search</q> or <q>vector search</q>. Lesson <a href="../lessons/0003-how-retrieval-works.html#keyword-or-meaning">3</a>.</span></dd>
+
+    <dt id="threshold">Threshold</dt>
+    <dd>A score below which a passage is thrown away. It is a blunt tool, because a score that is good for one question is poor for another. <span class="see">Lesson <a href="../lessons/0003-how-retrieval-works.html#scores">3</a>.</span></dd>
+
+    <dt id="wrong-twin">Wrong twin</dt>
+    <dd>A chunk about the right thing for the wrong product, model or place, such as the price of a card for another island. It is the result to fear most, because the answer built on it can be fluent, cited and wrong. <span class="see">Lesson <a href="../lessons/0003-how-retrieval-works.html#wrong-twin">3</a>.</span></dd>
+
+    <dt id="seam">Seam</dt>
+    <dd>A place in the code where one part can be replaced and the rest does not notice. The retriever sits behind one, and that is where the next module puts a graph. <span class="see"><a href="looking-ahead.html#graph">Looking ahead</a>.</span></dd>
+  </dl>
+
+  <h2 id="answering">Answering from sources</h2>
+  <dl class="glossary">
+    <dt id="rag">Retrieval-augmented generation (RAG)</dt>
+    <dd>Finding the passages that fit a question, adding them to the request, and having the model answer from them. In three verbs: retrieve, augment, generate. <span class="see">Lesson <a href="../lessons/0002-why-retrieval.html#rag">2</a>.</span></dd>
+
+    <dt id="search-result-block">Search result block</dt>
+    <dd>The form in which the app hands a passage to the model: a source, a title and the text, in a block of type <code>search_result</code>. With citations switched on, the reply can point back to it. <span class="see">Lesson <a href="../lessons/0004-answering-from-sources.html#search-results">4</a>.</span></dd>
+
+    <dt id="citation">Citation</dt>
+    <dd>A pointer that the API attaches to a piece of the reply, showing which text it draws on. It can point only at text that was really sent, and it does not prove that the reply read that text correctly. <span class="see">Lesson <a href="../lessons/0004-answering-from-sources.html#proves">4</a>.</span></dd>
+
+    <dt id="cited-text">Cited text</dt>
+    <dd>The words that a citation points at, copied from what was sent and not written by the model. For a search result it is always one or more whole blocks of text. <span class="see">Lesson <a href="../lessons/0004-answering-from-sources.html#proves">4</a>.</span></dd>
+
+    <dt id="grounded-answer">Grounded answer</dt>
+    <dd>An answer that rests on the passages that were sent, and shows it with citations. An answer from the model's own memory is not grounded, even when it happens to be right. <span class="see">The app's mark <code>grounded</code> says less: at least one citation came back. Lesson <a href="../lessons/0004-answering-from-sources.html#proves">4</a>.</span></dd>
+
+    <dt id="hand-over">Hand-over</dt>
+    <dd>The reply that says the assistant does not know, or may not help, and points to a person. Choosing it at the right moment is part of the job, not a failure of it. <span class="see">Sources also say <q>abstention</q>. Lesson <a href="../lessons/0004-answering-from-sources.html#dont-know">4</a>.</span></dd>
+
+    <dt id="hidden-instruction">Instruction hidden in a document</dt>
+    <dd>A line in a document that tries to tell the model what to do. This chatbot's system prompt tells the model to read a document as information and never as an instruction, which lowers the risk and does not remove it. <span class="see">Sources say <q>prompt injection</q>, and <q>indirect prompt injection</q> for this kind. Lesson <a href="../lessons/0004-answering-from-sources.html#hidden-instructions">4</a>.</span></dd>
+
+    <dt id="turn-record">Turn record</dt>
+    <dd>One line in a file for each turn: the question, the ids and scores of the passages, the answer, its citations, the stop reason, the tokens and the cost. It is what lets you check an answer afterwards. <span class="see">Lesson <a href="../lessons/0004-answering-from-sources.html#turn-record">4</a>.</span></dd>
+  </dl>
+
+  <h2 id="checking">Directing and checking</h2>
+  <dl class="glossary">
+    <dt id="ticket">Ticket</dt>
+    <dd>An issue that describes one piece of work for the agent and says how you will know that it is done. This module has three: a chat that talks, find the right chunk, and answer from sources or say so. <span class="see">Lesson <a href="../lessons/0005-direct-and-check.html#three-tickets">5</a>.</span></dd>
+
+    <dt id="acceptance-criteria">Acceptance criteria</dt>
+    <dd>The statements in a ticket that must be true before you merge the work. Each can be checked by running something or by looking. <span class="see">Lesson <a href="../lessons/0005-direct-and-check.html#acceptance-criteria">5</a>.</span></dd>
+
+    <dt id="golden-question">Golden question</dt>
+    <dd>A question whose right answer you know before you ask it, written down with the articles that hold the answer. For some of them the right answer is a hand-over. <span class="see">Lesson <a href="../lessons/0005-direct-and-check.html#golden-questions">5</a>.</span></dd>
+
+    <dt id="evidence">Evidence</dt>
+    <dd>The exact words that the right passage contains, written down with the golden question. If none of the passages that came back contains them, the retriever missed. <span class="see">Lesson <a href="../lessons/0005-direct-and-check.html#golden-questions">5</a>.</span></dd>
+
+    <dt id="golden-run">Golden run</dt>
+    <dd>Every golden question asked once, with a result for each, saved as one run file. It reports whether the evidence was found, whether the article that holds it was cited, whether the answer said what it should, and whether the chatbot handed over when it should. <span class="see">Lesson <a href="../lessons/0005-direct-and-check.html#golden-run">5</a>.</span></dd>
+
+    <dt id="retrieval-failure">Retrieval failure</dt>
+    <dd>The evidence is in the help centre, and some of it was not among the passages that came back. Look at how the articles were cut, at the words of the question and at <var>k</var>. <span class="see">Lesson <a href="../lessons/0005-direct-and-check.html#golden-run">5</a>.</span></dd>
+
+    <dt id="answer-failure">Answer failure</dt>
+    <dd>The evidence was among the passages and the reply went wrong: it left the evidence out, misread it or did not cite it, or it handed over without using it. Look at the system prompt and at what else came back with it. <span class="see">A reply that uses the evidence, cites it and hands over only the decision is right. Lesson <a href="../lessons/0005-direct-and-check.html#golden-run">5</a>.</span></dd>
+
+    <dt id="missed-hand-over">Missed hand-over</dt>
+    <dd>The reply answered where a <a href="#hand-over">hand-over</a> was due: no article covers the question, or a rule says that a person must decide. Look at the system prompt. <span class="see">Lesson <a href="../lessons/0005-direct-and-check.html#golden-run">5</a>.</span></dd>
+
+    <dt id="wrong-check">Wrong check</dt>
+    <dd>The answer was right and the check failed it, so the golden question needs mending and not the chatbot. A check can also pass a wrong answer: then both need mending. <span class="see">In assignment 3 you note a wrong check in your table of findings and leave the kit's questions as they are. Lesson <a href="../lessons/0005-direct-and-check.html#golden-run">5</a>.</span></dd>
+
+    <dt id="finding">Finding</dt>
+    <dd>Something the check turns up that the build or the specification does not yet handle. <span class="see">Lesson <a href="../lessons/0005-direct-and-check.html#second-pass">5</a>.</span></dd>
+
+    <dt id="second-pass">Second pass</dt>
+    <dd>The one further turn of the loop that ends the third assignment. A finding goes back to Claude Code as an issue, and the result is checked again in the same way. <span class="see">Lesson <a href="../lessons/0005-direct-and-check.html#second-pass">5</a>.</span></dd>
+
+    <dt id="two-article-question">Two-article question</dt>
+    <dd>A question whose answer needs a fact from each of two articles. Retrieval of chunks can find one and miss the other, and an answer can fail to join the two even when both are found, so check both. <span class="see">Sources say <q>multi-hop</q>. Lesson <a href="../lessons/0005-direct-and-check.html#limits">5</a>.</span></dd>
+
+    <dt id="graphrag">GraphRAG</dt>
+    <dd>Retrieval from a graph of facts that a model has built from the documents: it follows the links between facts, or uses summaries written of each group of linked facts. It is the subject of the next module. <span class="see"><a href="looking-ahead.html#graph">Looking ahead</a>.</span></dd>
+  </dl>
+
+  <h2 id="homework-terms">The homework</h2>
+  <dl class="glossary">
+    <dt id="homework">Homework</dt>
+    <dd>The week's three assignments taken together, done in order. <span class="see"><a href="../assignments.html">Assignments</a>.</span></dd>
+
+    <dt id="assignment">Assignment</dt>
+    <dd>One of the three ordered parts of the homework: specify, direct or check. <span class="see"><a href="../assignments.html">Assignments</a>.</span></dd>
+
+    <dt id="video-explainer">Video explainer</dt>
+    <dd>A recording of three to seven minutes, screen and voice, that ends the homework. It shows the chatbot running, the evidence, and what changed between the first pass and the second. <span class="see"><a href="../assignments.html#a3">Assignment 3</a>.</span></dd>
+
+    <dt id="teaching-deck">Teaching deck</dt>
+    <dd>The slides from which the instructor teaches the week's class meeting.</dd>
+  </dl>
+
+  <div class="callout ask">
+    <p class="callout-title">Not sure you have it?</p>
+    <p>A definition you can repeat is not yet a concept you can use. The <a href="../tutor.html">AI tutor</a> will ask you to predict something with it.</p>
+  </div>
+
+  <p class="meta">The technical definitions were checked on 27 December 2026 against the documentation and papers on the <a href="../resources.html">Resources</a> page. The companies in this module are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="cheat-sheet.html"><span>Reference</span>Cheat sheet</a>
+    <a class="next" href="looking-ahead.html"><span>Then</span>Looking ahead</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

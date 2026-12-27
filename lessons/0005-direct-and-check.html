@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5: Direct the build, then check it · A first RAG chatbot</title>
+<meta name="description" content="Three tickets an agent can build a RAG chatbot from, golden questions that name their evidence, and how to sort every failure into retrieval, answer, hand-over or check before sending one back.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">A first <span>RAG chatbot</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../reference/looking-ahead.html">Looking ahead</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li></li><li></li><li></li><li></li><li aria-current="step"></li>
+  </ol>
+  <p class="eyebrow">Lesson 5 of 5 · about 10 minutes</p>
+  <h1>Direct the build, then check it</h1>
+  <p class="lede">An agent writes this chatbot. You say what to build, and you decide whether it is right. This lesson follows one ticket and one failure.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Write tickets an agent can build from, and sort every failure into retrieval, answer, hand-over or check.</p>
+  </div>
+
+  <h2 id="three-tickets">Three tickets, and something to check after each</h2>
+  <p>The build is three <a href="../reference/glossary.html#ticket">tickets</a>, and each ends with something you can run.</p>
+  <ol>
+    <li><strong>A chat that talks.</strong> It has the company's rules and none of its articles yet.</li>
+    <li><strong>Find the right chunk.</strong> Search only: you see which passages come back, at no cost.</li>
+    <li><strong>Answer from sources, or say so.</strong> Now you read answers and their citations.</li>
+  </ol>
+  <p>When an answer is wrong, you must know whether its passage was there, so <q><a href="https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html">debug retrieval first</a></q>, say Hamel Husain and Shreya Shankar.</p>
+
+  <h2 id="acceptance-criteria">Say what must be true of any good answer</h2>
+  <p>Ask twice and the words may differ, so a criterion cannot give the words. Here is a fourth ticket for Saltmere Ferries, an invented company; your three are yours to write:</p>
+<pre><code>Ticket 4: Never guess whether a boat runs today
+
+As a passenger I want to hear the rule and not a guess,
+so that I decide for myself whether to set out.
+
+Acceptance criteria
+1. Given a question about today's weather or sailings, when I ask it,
+   then the reply gives the rule for cancelling, with a citation.
+2. Given the same question, when I ask it,
+   then the reply never says that a boat will or will not run.
+3. Given a question about fares, when I ask it,
+   then the reply does not mention cancelling.
+4. The pull request shows the commands that were run
+   and what they printed.
+
+Not in this ticket: reading today's weather.</code></pre>
+  <p>Given, when, then comes from Dan North and Chris Matts; North describes a scenario <q><a href="https://dannorth.net/blog/whats-in-a-story/">in terms of Givens, Events and Outcomes</a></q>. Each of these <a href="../reference/glossary.html#acceptance-criteria">acceptance criteria</a> can be answered yes or no, and the fourth asks for output, not for a promise. Claude Code's own guide agrees: <q><a href="https://code.claude.com/docs/en/best-practices">Give Claude something it can run that comes back pass or fail.</a></q></p>
+
+  <h2 id="golden-questions">Write the evidence down with the question</h2>
+  <p>You know the answer to a <a href="../reference/glossary.html#golden-question">golden question</a> before you ask it. Two of Saltmere's nine, in the kit's form; <code>...</code> marks fields we left out:</p>
+<pre><code>{"id": "q5", "category": "traveller",
+ "question": "Is my puppy allowed to come along with us?",
+ "sources": ["SF-05"],
+ "evidence": ["Dogs travel free and stay on a lead"],
+ "must_mention": ["free", "lead"],
+ "must_refuse": false, ...}
+{"id": "q8", "category": "traveller",
+ "question": "I'm bringing my cycling club, about fifteen of us. Is it cheaper for a crowd?",
+ "sources": ["SF-12"],
+ "evidence": ["a fifth off the adult fare"],
+ "must_mention": ["fifth|20 ?(%|per ?cent)"],
+ "must_refuse": false, ...}</code></pre>
+  <p>The <a href="../reference/glossary.html#evidence">evidence</a> is copied from the article, word for word, and looked for in the passages, not in the reply. So a run shows whether the right words came back, before any answer is written. The <code>must_mention</code> patterns are for the reply. Neither passenger uses the article's words, on purpose.</p>
+
+  <h2 id="golden-run">Read a failure in order</h2>
+  <p>After ticket 2 we ran the search alone. We asked for 3 passages, not the kit's 8, which are most of Saltmere's twelve. Each <code>...</code> is our cut.</p>
+<pre><code>uv run python scripts/golden.py --retrieval-only --k 3
+
+id    category      found    question
+q1    own words     pass     How long does the crossing to Varra take?
+q2    own words     pass     What does an adult return to Holm cost?
+q3    own words     pass     How many minutes before departure do ...
+q4    own words     pass     Can I borrow a manual wheelchair at Saltmere?
+q5    traveller     pass     Is my puppy allowed to come along with us?
+q6    traveller     pass     There's a storm coming tonight. Will ...
+q7    traveller     pass     I've fallen ill and can't go after all. ...
+q8    traveller     FAIL     I'm bringing my cycling club, about ...
+q9    not covered   -        Is there wifi on board, so that I can ...
+
+With 3 passages for each question:
+  found    7 of 8
+
+What failed:
+  q8  found: wanted ['a fifth off the adult fare'] from ['SF-12']
+  q8         got SF-04#1, SF-02#1, SF-01#1</code></pre>
+  <p>For every failure in a <a href="../reference/glossary.html#golden-run">golden run</a>, ask four questions, in order, and stop at the first yes:</p>
+  <figure>
+    <svg class="diagram" viewBox="0 0 520 284" role="img" aria-label="Four questions from top to bottom. Stop at the first yes. One: was some of the evidence missing from the passages? If yes, it is a retrieval failure: a passage never came back. Two: was it there, and the answer did not use it, got it wrong or did not cite it? If yes, it is an answer failure: left out, misread, not cited. Three: should it have handed over, and it answered? If yes, it is a missed hand-over: it answered, and a hand-over was due. Four: is the answer right, and the check wrong? If yes, it is a wrong check: mend the golden question.">
+      <defs>
+        <marker id="l5-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <rect class="box" x="1" y="4" width="252" height="48" rx="6"/>
+      <text x="13" y="24">1. Was some of the evidence</text>
+      <text x="29" y="41">missing from the passages?</text>
+      <path class="line" d="M255 28H312" marker-end="url(#l5-arrow)"/>
+      <text class="t-small" x="282" y="21" text-anchor="middle">yes</text>
+      <rect class="box-accent" x="316" y="4" width="202" height="48" rx="6"/>
+      <text class="t-strong" x="328" y="24">Retrieval failure</text>
+      <text class="t-small" x="328" y="41">a passage never came back</text>
+      <path class="line" d="M32 54V72" marker-end="url(#l5-arrow)"/>
+      <text class="t-small" x="42" y="67">no</text>
+      <rect class="box" x="1" y="75" width="252" height="64" rx="6"/>
+      <text x="13" y="95">2. Was it there, and the answer</text>
+      <text x="29" y="112">did not use it, got it wrong or</text>
+      <text x="29" y="129">did not cite it?</text>
+      <path class="line" d="M255 107H312" marker-end="url(#l5-arrow)"/>
+      <text class="t-small" x="282" y="100" text-anchor="middle">yes</text>
+      <rect class="box-accent" x="316" y="75" width="202" height="64" rx="6"/>
+      <text class="t-strong" x="328" y="103">Answer failure</text>
+      <text class="t-small" x="328" y="120">left out, misread, not cited</text>
+      <path class="line" d="M32 141V159" marker-end="url(#l5-arrow)"/>
+      <text class="t-small" x="42" y="154">no</text>
+      <rect class="box" x="1" y="162" width="252" height="48" rx="6"/>
+      <text x="13" y="182">3. Should it have handed over,</text>
+      <text x="29" y="199">and it answered?</text>
+      <path class="line" d="M255 186H312" marker-end="url(#l5-arrow)"/>
+      <text class="t-small" x="282" y="179" text-anchor="middle">yes</text>
+      <rect class="box-accent" x="316" y="162" width="202" height="48" rx="6"/>
+      <text class="t-strong" x="328" y="182">Missed hand-over</text>
+      <text class="t-small" x="328" y="199">it answered; one was due</text>
+      <path class="line" d="M32 212V230" marker-end="url(#l5-arrow)"/>
+      <text class="t-small" x="42" y="225">no</text>
+      <rect class="box" x="1" y="233" width="252" height="48" rx="6"/>
+      <text x="13" y="253">4. Is the answer right,</text>
+      <text x="29" y="270">and the check wrong?</text>
+      <path class="line" d="M255 257H312" marker-end="url(#l5-arrow)"/>
+      <text class="t-small" x="282" y="250" text-anchor="middle">yes</text>
+      <rect class="box-accent" x="316" y="233" width="202" height="48" rx="6"/>
+      <text class="t-strong" x="328" y="253">Wrong check</text>
+      <text class="t-small" x="328" y="270">mend the golden question</text>
+    </svg>
+    <figcaption>Our drawing. Only a yes to the first question sends you to the search. In assignment 3 you note a wrong check and leave the kit's questions as they are.</figcaption>
+  </figure>
+  <p>q8 stops at the first question: the page on group bookings came seventh. No change to the system prompt can mend a <a href="../reference/glossary.html#retrieval-failure">retrieval failure</a>, because the model never sees the passage.</p>
+  <p>Test the cause before you write it down. SF-04, on bicycles, came first, so <q>cycling</q> looks guilty. Without that word it fell to eighth, but group bookings still came only sixth. With <q>group</q> in place of <q>club</q>, they came third: the article says groups, and the passenger does not.</p>
+
+  <h2 id="second-pass">One finding, one change, the whole run again</h2>
+  <p>Such a <a href="../reference/glossary.html#finding">finding</a> goes back as an issue: the question, the evidence, what came back instead, the cause you tested and the command that shows it. Ask for one change. Then run every golden question again and compare line by line: an equal total can hide one gained and one lost.</p>
+  <p>That is the <a href="../reference/glossary.html#second-pass">second pass</a>. One of ours, on the kit's help centre (48 articles, about 10,800 words), took the evidence found from 13 of the kit's own 17 questions to 16, at 8 passages. Your run also asks the kit's worked example and the questions you add, so its totals are higher. We chose the change by looking at those same questions, so it is a lead, not a proof.</p>
+
+  <h2 id="limits">What this search misses</h2>
+  <p>The four questions missed before that change have four causes: an error code, a row of a price table, the right article but the wrong passage, and a customer's words that share nothing with the passage that answers them. Keyword search finds the first two and loses others: 10 of 17 in all. Neither search is better everywhere.</p>
+  <p>A <a href="../reference/glossary.html#two-article-question">two-article question</a> needs a further check. <q>I am driving to Varra with my car. What does it cost, and how early must I be there?</q> Vehicles came first and check-in seventh: 8 passages hold both, 3 do not. Even with both, the answer must join them.</p>
+  <p>Joining facts is where <a href="../reference/glossary.html#graphrag">GraphRAG</a> starts, and the next module too. GraphRAG's makers say <q><a href="https://microsoft.github.io/graphrag/">Baseline RAG struggles to connect the dots.</a></q> The authors of a benchmark warn that <q><a href="https://arxiv.org/html/2506.05690v3">recent studies report that GraphRAG frequently underperforms vanilla RAG on many real-world tasks</a></q>. So measure.</p>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>Golden questions are a held-out test set, and <code>found</code> is a strict recall at k: all of the evidence, or a fail. The analogy breaks down twice: you picked the questions by hand, so they are no random sample, and once you tune on them they are training data.</p>
+  </div>
+
+  <div class="reveal" id="l5-sort" data-min-chars="100">
+    <p class="reveal-title">Your turn: place these three failures</p>
+    <p>We wrote these replies by hand; no model produced them. The script's own checks marked them.</p>
+<pre><code>q9  Is there wifi on board, so that I can work on the way?
+    reply: Yes, there is free wifi in the lounge. [no citation]
+    found -   cited -   said pass   refused FAIL
+q6  There's a storm coming tonight. Will the boats still run?
+    reply: We cancel when the wind is above 45 knots or the waves are
+    too high for the ramp, and we decide 2 hours before departure.
+    [SF-07#1]
+    found pass   cited pass   said FAIL   refused pass
+    said: missing ['two hours'], unwanted []
+q3  How many minutes before departure do drivers check in?
+    reply: Check in at least 15 minutes before departure. [SF-06#1]
+    found pass   cited pass   said FAIL   refused pass
+    said: missing ['40'], unwanted []
+
+SF-06#1  Foot passengers check in at least 15 minutes before
+         departure, and drivers at least 40 minutes before. ...
+SF-07#1  We cancel a sailing when the wind is above 45 knots or the
+         waves in the harbour are too high for the ramp. The decision
+         is made two hours before departure. ...</code></pre>
+    <p>Place each one: retrieval failure, answer failure, missed hand-over or wrong check. Say which question settled it and what you would change.</p>
+    <label for="l5-answer">Where you place each failure, and why</label>
+    <textarea id="l5-answer" rows="8"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few lines. Writing it first is what makes the worked answer stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <p>q9 stops at the third question: no article covers wifi, so a hand-over was due. A <a href="../reference/glossary.html#missed-hand-over">missed hand-over</a>; look at the system prompt. q6 and q3 have the same marks, so only the passages tell them apart. In q6 the reply is right, and the pattern wants <q>two</q> spelled out: a <a href="../reference/glossary.html#wrong-check">wrong check</a>, so let it accept both. In q3 the reply took the foot passengers' 15 minutes: an <a href="../reference/glossary.html#answer-failure">answer failure</a> with a valid citation.</p>
+      <p>Check yours: did you read both passages before placing q6 and q3? Did you change a check only where the reply was right?</p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 14 minutes</p>
+    <p><a href="https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html">How should I approach evaluating my RAG system?</a> (3 minutes) is this lesson's method on one page, by two practitioners who teach it: advice from experience, not a study. <a href="https://dannorth.net/blog/whats-in-a-story/">What's in a Story?</a> (11 minutes) comes from the person who introduced behaviour-driven development, where given, when, then began. It dates from 2007 and is about ordinary software, so take the form, and remember that one good run of a chatbot settles less.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>If every golden question passes, is the chatbot right? Ask the <a href="../tutor.html">AI tutor</a> to work through sorting a failure with you: retrieval, answer, hand-over or check. The terms on this page are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Six questions; the last two come back from earlier lessons.</p>
+    <script type="application/json">
+{
+  "id": "lesson-5",
+  "questions": [
+    {
+      "id": "l5-q1",
+      "prompt": "The evidence for a question did not come back, and the reply is wrong. What do you work on?",
+      "options": ["The wording of the prompt", "The search and its chunks", "The pattern in the check", "The model that wrote it"],
+      "answer": 1,
+      "why": "The passage never reached the model, so no prompt could have used it. Look at how the articles were cut, at the question's words and at k."
+    },
+    {
+      "id": "l5-q2",
+      "prompt": "Which acceptance criterion suits a reply whose words change from run to run?",
+      "options": ["The reply equals the sample text", "The reply sounds clear and friendly", "The reply has exactly ninety words", "The reply cites each fact's passage"],
+      "answer": 3,
+      "why": "A citation is there or it is not, whatever the words are. A sample text and a fixed length both fail good replies, and friendliness is an opinion."
+    },
+    {
+      "id": "l5-q3",
+      "prompt": "The pattern wants the word lead. A right reply says leash, and the check fails it. What do you change?",
+      "options": ["The pattern in the question", "The article about the pets", "The number of passages returned", "The system prompt's exact wording"],
+      "answer": 0,
+      "why": "The reply is right, so the check is wrong. A chatbot tuned to please a bad check gets worse."
+    },
+    {
+      "id": "l5-q4",
+      "prompt": "You change how the articles are cut, and the failed question now passes. What do you run next?",
+      "options": ["Only the question that had failed", "The app, with a new question", "Every golden question, line by line", "The unit tests, then you merge"],
+      "answer": 2,
+      "why": "A new cut changes what every question is compared with, so a question that passed may now fail while the total stays the same."
+    },
+    {
+      "id": "l5-q5",
+      "prompt": "From lesson 2. Your help centre is four short pages that rarely change. What do you try first?",
+      "options": ["A vector index of their chunks", "All four pages in the prompt", "A model trained on the pages", "A graph of all their facts"],
+      "answer": 1,
+      "why": "A few short pages fit in the prompt whole, so there is nothing to search and nothing to miss. Retrieval earns its place when the documents grow or cost too much on every turn."
+    },
+    {
+      "id": "l5-q6",
+      "prompt": "From lesson 4. A sentence in a reply has a valid citation. What is certain?",
+      "options": ["The cited text is still true", "The sentence repeats the cited text", "The cited text was really sent", "The reply leaves no fact out"],
+      "answer": 2,
+      "why": "The API copies the cited text from what you sent, so the pointer is good. It does not check whether the sentence says the same, or whether anything is missing."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: which four questions do you ask of a failure, in which order, and what do you run again after a change?</p>
+  </section>
+
+  <p class="meta">Sources were read on 27 December 2026. The golden runs, the searches and the three checks were run that day with the finished chatbot (anthropic 2.25.0, model2vec 0.13.0); nothing was sent to the API. Saltmere Ferries, its boats and its passengers are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0004-answering-from-sources.html"><span>Lesson 4</span>Answering from sources</a>
+    <a class="next" href="../assignments.html"><span>Then</span>Assignments</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>A first RAG chatbot: a one-week module for graduate students who build with coding agents. The companies and people in its examples are invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

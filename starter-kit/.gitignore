@@ -1,0 +1,16 @@
+# The key. Never commit it.
+.env
+.env.*
+!.env.example
+
+# Made by the code, and made again when you run it
+index/
+runs/turns.jsonl
+
+# Python and its tools
+.venv/
+__pycache__/
+.pytest_cache/
+
+# The chat page's temporary files
+.gradio/
